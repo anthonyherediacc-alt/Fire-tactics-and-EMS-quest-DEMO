@@ -142,3 +142,14 @@ The source contains a skeleton; `TeamPatient_Rigged.glb` preserves it separately
 The Blender file refers to external MPFB skin, clothing, eyes, hair and mouth textures that were not included. Current colors are temporary flat materials. For the intended appearance, the teammate must pack resources in Blender and resend the saved file. Model authorship is credited to the teammate; upstream asset licensing still needs confirmation before redistribution outside the team.
 
 Editor checks: scenario logic and Play mode verification passed. Patient orientation was visually checked, with the wound placed on the front thigh. iPhone appearance and performance require device testing.
+
+## Building the iPhone demo
+Repository: https://github.com/anthonyherediacc-alt/My-project
+Review: https://github.com/anthonyherediacc-alt/My-project/pull/1
+Build: https://github.com/anthonyherediacc-alt/My-project/actions/runs/39358687306
+
+Unity exports the selected EMS scene locally to `Builds/iOS-Demo`. The Mac workflow downloads a checksum-verified copy from the private repository's `ems-ios-export-v0.3.0-1` prerelease, compiles it with Xcode, and packages an unsigned IPA. The workflow retains read-only repository permissions.
+
+This is a fixed demo export. Changes to Unity assets or runtime scripts require a new local export and a new uploaded archive/checksum before they appear in the IPA. Re-running the current workflow builds the same export. The IPA's filename includes the version, workflow run number, and retry number.
+
+Install the resulting IPA through Sideloadly on the connected iPhone. Actual placement, camera permissions, AR tracking, and frame rate must be tested on the device. GitHub's Mac job only compiles and packages the app.
