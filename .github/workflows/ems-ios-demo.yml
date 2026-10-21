@@ -11,6 +11,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v5
       - name: Download verified local Unity export
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,18 +33,22 @@ jobs:
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee xcode-build.log
-      - name: Package unsigned IPA
+      - name: Package and verify IPA for Sideloadly
         run: |
           set -euo pipefail
           APP=$(find DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d -print -quit)
           test -n "$APP"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
-          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          VERSION=0.3.0
           mkdir -p Payload dist
           cp -R "$APP" Payload/
           NAME="EMS-Demo-v${VERSION}-build${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${GITHUB_RUN_NUMBER}" "Payload/$(basename "$APP")/Info.plist"
+          bash .github/scripts/prepare-ipa.sh "Payload/$(basename "$APP")"
           zip -qry "dist/$NAME.ipa" Payload
+          mkdir roundtrip
+          unzip -q "dist/$NAME.ipa" -d roundtrip
+          codesign --verify --deep --strict --verbose=2 "roundtrip/Payload/$(basename "$APP")"
           echo "IPA_NAME=$NAME" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
@@ -57,3 +62,4 @@ jobs:
           name: xcode-build-log
           path: xcode-build.log
           if-no-files-found: ignore
+
