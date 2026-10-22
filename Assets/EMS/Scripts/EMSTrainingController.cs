@@ -75,7 +75,8 @@ namespace EMS.Training
             placement=Placement?Placement.Message:placement;
             if(!arReady&&Case.Running){Case.Pause();placement="Tracking lost. Recheck alignment before resuming.";}
             Case.Tick(Time.unscaledDeltaTime);
-            var presentation=patient.GetComponent<EMSPatientPresentation>();if(presentation){presentation.BreathsPerMinute=Case.Respirations;if(presentation.State!=Case.PatientState)presentation.SetState(Case.PatientState);}
+            var rigMotion=patient.GetComponent<EMSPatientRigMotion>();if(rigMotion)rigMotion.MotionPaused=!Case.Running;
+            var presentation=patient.GetComponent<EMSPatientPresentation>();if(presentation){presentation.MotionPaused=!Case.Running;presentation.BreathsPerMinute=Case.Respirations;if(presentation.State!=Case.PatientState)presentation.SetState(Case.PatientState);}
             var contact=patient.Find("Ground contact shading");if(contact)contact.gameObject.SetActive(Placement.Mode==PlacementMode.GroundPlacement);
             RefreshInterface();
             if(graphicsStatus)graphicsStatus.text="Selected: "+graphics.Preset+"\n"+graphics.Description+"\n\nMeasured: "+graphics.MeasuredFPS.ToString("0")+" FPS"+(DesktopPreview?" (Editor; not an iPhone benchmark)":"")+"\n\nBalanced is the default. Use Performance if the phone stutters or becomes warm. High favors detail and uses more power.";

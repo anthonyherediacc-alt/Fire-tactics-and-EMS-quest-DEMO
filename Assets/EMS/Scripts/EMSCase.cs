@@ -54,7 +54,7 @@ namespace EMS.Training
             Cue="Briefing ready. Place and lock the patient, confirm scene clear, then start when the instructor is ready.";
             Record("encounter", Brief);
         }
-        public void Start() { if(Complete)return; Settings.Validate(); Running=true;Record("control","Started/resumed"); }
+        public void Start() { if(Complete)return; Settings.Validate(); if(Elapsed<=0)Cue="Encounter underway. Assess the patient and record care actions."; Running=true;Record("control","Started/resumed"); }
         public void Pause() { if(!Running)return;Running=false;Record("control","Paused"); }
         public void Tick(float dt)
         {

@@ -49,6 +49,7 @@ public static class EMSGroundSetup
   var profile=Asset("Patient.asset",()=>ScriptableObject.CreateInstance<EMSPatientProfile>());
   var presentation=c.patient.GetComponent<EMSPatientPresentation>()??c.patient.gameObject.AddComponent<EMSPatientPresentation>();presentation.profile=profile;
   c.patient.name="PatientRoot";
+  EMSRigSetup.Install(c);
   foreach(var anim in c.patient.GetComponentsInChildren<Animator>(true))anim.applyRootMotion=false;
   if(c.wound)c.wound.gameObject.SetActive(false); // replaced by a material wound and clothing opening
   foreach(var r in c.patient.GetComponentsInChildren<Renderer>())
@@ -88,7 +89,7 @@ public static class EMSGroundSetup
   {
    var clothes=c.patient.GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(r=>r.name.Contains("casualsuit"));
    if(clothes){var patch=new GameObject("Development wound surface");patch.transform.SetParent(c.patient,false);patch.transform.position=clothes.transform.position;patch.transform.rotation=clothes.transform.rotation;patch.transform.localScale=clothes.transform.lossyScale;
-    var r=patch.AddComponent<SkinnedMeshRenderer>();r.sharedMesh=clothes.sharedMesh;r.localBounds=clothes.localBounds;r.updateWhenOffscreen=true;
+    var r=patch.AddComponent<SkinnedMeshRenderer>();r.sharedMesh=clothes.sharedMesh;r.bones=clothes.bones;r.rootBone=clothes.rootBone;r.localBounds=clothes.localBounds;r.updateWhenOffscreen=false;r.quality=SkinQuality.Bone4;
     var m=Asset("ExposedSurface.mat",()=>new Material(Shader.Find("EMS/PatientSurface")));m.SetFloat("_Skin",1);m.SetFloat("_Patch",1);m.SetColor("_BaseColor",new Color(.55f,.32f,.22f));r.sharedMaterial=m;EditorUtility.SetDirty(m);
    }
   }
@@ -104,10 +105,10 @@ public static class EMSGroundSetup
   {var m=Asset("PreviewFloor.mat",()=>new Material(Shader.Find("Universal Render Pipeline/Lit")));m.SetColor("_BaseColor",new Color(.035f,.05f,.065f));r.sharedMaterial=m;}
   PrefabUtility.SaveAsPrefabAsset(c.patient.gameObject,Folder+"/Patient.prefab");
   PlayerSettings.iOS.cameraUsageDescription="View the room and place an EMS training patient on detected ground.";
-  PlayerSettings.bundleVersion="0.4.0";
+  PlayerSettings.bundleVersion="0.4.1";
   EditorUtility.SetDirty(c);EditorUtility.SetDirty(profile);EditorUtility.SetDirty(pipeline);
   AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
-  return "Ground demo updated without recreating scene objects. URP 17.6, patient prefab and chest blend shapes saved.";
+  return "Ground demo updated without recreating scene objects. URP 17.6, rigged patient prefab and restrained animation saved.";
  }
  [MenuItem("EMS/Export Ground Demo for iPhone")]
  public static void ExportIOS()

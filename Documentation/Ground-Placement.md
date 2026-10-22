@@ -1,6 +1,6 @@
 # EMS ground-placement encounter
 
-Updated October 22, 2026. Unity app version **0.4.0**. This project is separate from the native Swift application in `IOS-AR-APP`.
+Updated October 22, 2026. Unity app version **0.4.1**. This project is separate from the native Swift application in `IOS-AR-APP`.
 
 ## What you can run
 
@@ -44,14 +44,18 @@ The patient stays under one anchor. Preview raycasts never update the locked pat
 
 Original teammate file: `C:\Users\Antho\Downloads\VR Fire Tactics (Caucasion Male) (1).blend`. It was not overwritten. Imported sources are in `Assets/EMS/Models/TeamPatient/`; the older Quaternius model remains available separately.
 
-The team model includes body, clothing, hair, eyes and accessories. The prior source audit found roughly 19,158 body vertices and 8,426 clothing vertices, with a source rig of about 170 bones. The active export is a static posed character; the separate rigged export is retained. The source body behind clothing is incomplete/masked, so simply cutting the trousers can expose a hole.
+The active character now uses the teammate's existing skeleton. `TeamPatient_AnimationReady.glb` contains eight skinned meshes, 28,055 exported vertices and a 160-bone skeleton; 108 bones carry vertex weights in the Unity verification. The old static model is retained inactive. Setup arranges the arms alongside the body in a relaxed supine pose and disables Animator root motion.
 
-Current integration uses copied materials and copied body/clothing meshes. A generated `EMS_Breath` blend shape deforms the chest by a few millimetres; it does not scale the whole patient or move ground-contact vertices. Its rate comes from the same scenario state as the respiratory observation. The thigh wound uses patient-local material coordinates and a clipped, conforming duplicate clothing surface beneath the opening. This is development wound artwork, not a finished skinned anatomical injury. Arbitrary skeletal pose changes are not supported by this attachment.
+The original rigged export included hidden construction surfaces and skin that the Blender clothing masks were supposed to remove. The cleaned export applies those masks and the body-proportion shapes before export, while preserving the armature and skin weights. Its mesh vertex and triangle counts match the previously working static export. The source Blender file remains unchanged.
+
+`EMSPatientRigMotion` adds small head turns, forearm/wrist movement and finger flexion. Responsive/distressed, less-responsive and instructor-improvement states use different motion strengths. Every sample starts from the saved pose, so rotations do not accumulate. The patient root, pelvis, legs and spine remain fixed. These are authored simulation cues; they are not motion capture, MotionBricks output or predictions of a real patient's response.
+
+A generated `EMS_Breath` shape deforms the chest by a few millimetres at the scenario's respiratory observation rate. Breathing and skeletal motion pause with the encounter. The thigh wound still uses patient-local material coordinates and development artwork. The current animation keeps the legs fixed; a future animation that moves the injured leg needs a wound attachment that follows that limb's skin.
 
 Still needed from the character artist:
 
 - Pack and resend the Blender file with its referenced skin, clothing, eye and hair textures. Include base color, normal and relevant roughness/specular maps, plus usage permission.
-- Supply a relaxed supine pose, a correctly exposed thigh region with convincing fabric edges, and suitable wound artwork. Current hands/arms and wound edges need refinement.
+- Refine the current relaxed supine pose and supply a correctly exposed thigh region with convincing fabric edges and suitable wound artwork. Hands, arm support and wound edges still need an artist review.
 - Supply and validate eyelid/blink and facial-expression controls. None are fabricated here.
 - Supply approved patient/dispatch voice clips. Audio slots exist; the current dispatch fallback is a short generated tone.
 
@@ -85,6 +89,9 @@ Surface capture needs a meshing-capable device; it is unavailable in desktop pre
 | Wound location/radius/blood/staining/wetness and audio clips | `GroundDemo/Patient.asset`, `EMSPatientPresentation.cs`, `Shaders/PatientSurface.shader` |
 | Lighting and graphics presets | `EMSRoomLighting.cs`, `EMSGraphicsSettings.cs` |
 | Connected scene/prefab setup | `Editor/EMSGroundSetup.cs → Apply()` |
+| Existing skeleton, supine arm pose and skin copies | `Editor/EMSRigSetup.cs → Install()` |
+| Small patient movements and pause behavior | `Scripts/EMSPatientRigMotion.cs` |
+| Clean Blender export, masks and preserved weights | `Tools/Patient/export_animation_ready.py` and its README, from repository root |
 | Xcode export | `Editor/EMSGroundSetup.cs → ExportIOS()` |
 
 Script paths above are under `Assets/EMS/` unless stated otherwise. `PatientRoot` is the stable placement interface. A replacement character must keep a ground-contact origin, metre units, forward/head direction consistent with the current prefab, disabled root motion, and local visual effects under that root. Update the wound and model landmarks when replacing the body.
@@ -99,10 +106,12 @@ Verified in this Windows Editor:
 - Ten existing scenario checks pass, including safety gating, clock pause, handoff, event uniqueness and JSON roundtrip.
 - Nine placement checks pass: start gates; reset keeps transform; reposition/cancel; failed anchor keeps old placement; duplicate pending taps; tracking loss/recovery; stale result after clear; mode switching; instructor-only default state changes. Provider failure/tracking are simulated in Editor, **not ARKit hardware tests**.
 - Registration tests recover known rotation/translation/scale, accept noncollinear planar points, reject collinear/non-finite points, and expose mirrored noncoplanar data through residuals while producing only proper rotations.
+- Rig checks pass: eight skinned meshes, 28,055 weighted vertices, 108 weighted bones, deterministic sampling, no rotation drift, three state strengths, pause, pose restoration and an unchanged anchored root.
+- Five UI check groups pass: drawers start closed; Case/Alignment/Vitals open and close without moving the patient; scene-clear/start gates remain enforced; care actions and recorded vitals work; pause/resume disables actions and dismisses drawers appropriately. The collapsed interface does not intercept the patient-view center.
 - Setup run twice preserves patient child count and prefab GUID.
 - Background frames were verified advancing. Overview and side views were captured programmatically. The final UI render temporarily used camera-space Canvas rendering to avoid a stale hidden Game-view buffer; this capture-only change was discarded on leaving Play mode.
 
-Run `EMSVerification.Run()` and `EMSRegistrationVerification.Run()` in Edit mode. Run `EMSGroundVerification.Run()` in Play mode; it returns a Task and uses controlled test providers only in Editor. Tests reset the demonstration case. For a fresh UI render use camera capture; the screen capture command may return the hidden Game view's previous buffer.
+Run `EMSVerification.Run()` and `EMSRegistrationVerification.Run()` in Edit mode. Run `EMSRigVerification.Run()` in Play mode for the patient. Run `EMSInterfaceVerification.Run()` in Play mode for actual UI callbacks. Run `EMSGroundVerification.Run()` in Play mode; it returns a Task and uses controlled test providers only in Editor. Tests reset the demonstration case. For a fresh UI render use camera capture; the screen capture command may return the hidden Game view's previous buffer.
 
 ## iPhone validation record
 
@@ -114,7 +123,7 @@ Dummy tests additionally require measured model/trainer landmarks, an independen
 
 ## Build path
 
-`EMSGroundSetup.ExportIOS()` exports `Builds/iOS-GroundDemo/Unity-iPhone.xcodeproj`. Version 0.4.0; camera permission: “View the room and place an EMS training patient on detected ground.” iOS uses ARKit through AR Foundation as the sole AR-session owner. No bridge to the Swift app is added.
+`EMSGroundSetup.ExportIOS()` exports `Builds/iOS-GroundDemo/Unity-iPhone.xcodeproj`. Version 0.4.1; camera permission: “View the room and place an EMS training patient on detected ground.” iOS uses ARKit through AR Foundation as the sole AR-session owner. No bridge to the Swift app is added.
 
 On a Mac, open the exported Xcode project, choose the Unity-iPhone target and your signing team, connect a trusted iPhone, and build/run. No team credentials are stored in this repository. GitHub's Mac workflow compiles an unsigned/device export and packages ad-hoc-signed nested bundles for re-signing by Sideloadly. Ad-hoc verification does not prove successful iPhone installation; Sideloadly must sign with the user's provisioning identity.
 
@@ -130,4 +139,4 @@ The implementation consulted the **installed** AR Foundation 6.6.2 / URP 17.6.0 
 
 The existing project README retains the original Unity-sample attribution and licenses and the superseded Quaternius/UMRAM asset attribution. No new third-party character was purchased or imported for this update. Clinical findings remain authored demonstration data awaiting partner/medical-direction review; they are not sourced treatment thresholds.
 
-See [the dated validation record and actual Editor captures](Validation-2026-10-22.md) for the final export evidence and visual acceptance limits.
+See [the placement validation record](Validation-2026-10-22.md) and [the animation/UI update](Animation-and-UI-2026-10-22.md) for the separate verification records. The earlier 0.4.0 record does not establish an iOS build or device pass for 0.4.1.
