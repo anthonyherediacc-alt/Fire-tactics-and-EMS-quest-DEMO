@@ -34,6 +34,8 @@ public static class EMSGroundSetup
   var lighting=c.GetComponent<EMSRoomLighting>()??c.gameObject.AddComponent<EMSRoomLighting>();lighting.cameraManager=c.viewCamera.GetComponent<ARCameraManager>();lighting.key=UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l=>l.type==LightType.Directional);
   var placement=c.GetComponent<EMSPlacement>()??c.gameObject.AddComponent<EMSPlacement>();
   placement.previewMaterial=Asset("Preview.mat",()=>new Material(Shader.Find("Universal Render Pipeline/Unlit")));
+  placement.previewMaterial.SetFloat("_Surface",1);placement.previewMaterial.SetFloat("_SrcBlend",5);placement.previewMaterial.SetFloat("_DstBlend",10);placement.previewMaterial.SetFloat("_ZWrite",0);
+  placement.previewMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");placement.previewMaterial.renderQueue=3000;EditorUtility.SetDirty(placement.previewMaterial);
   placement.footprintMaterial=Asset("Footprint.mat",()=>new Material(Shader.Find("Universal Render Pipeline/Unlit")));
   c.scenarioProfile=Asset("Scenario.asset",()=>ScriptableObject.CreateInstance<EMSScenarioProfile>());
   var capabilities=c.GetComponent<EMSCapabilities>()??c.gameObject.AddComponent<EMSCapabilities>();capabilities.occlusion=c.viewCamera.GetComponent<AROcclusionManager>();

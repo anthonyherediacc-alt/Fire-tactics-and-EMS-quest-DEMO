@@ -22,7 +22,7 @@ namespace EMS.Training {
    foreach(var r in renderers)
    {
     r.GetPropertyBlock(block);block.SetMatrix("_PatientWorldToLocal",transform.worldToLocalMatrix);
-    var wound=profile.woundLocation;wound.x=WoundX;block.SetVector("_WoundCenter",wound);block.SetFloat("_WoundRadius",profile.woundRadius);block.SetFloat("_Blood",profile.bloodVisibility);r.SetPropertyBlock(block);
+    var wound=profile.woundLocation;wound.x=WoundX;block.SetVector("_WoundCenter",wound);block.SetFloat("_WoundRadius",profile.woundRadius);block.SetFloat("_Blood",profile.bloodVisibility);block.SetFloat("_Staining",profile.staining);block.SetFloat("_Wetness",profile.wetness);r.SetPropertyBlock(block);
    }
   }
  }

@@ -11,6 +11,7 @@ namespace EMS.Training
   public Vector3 woundLocation=new Vector3(.13f,.16f,-.28f);
   public float woundRadius=.019f;
   [Range(0,1)]public float bloodVisibility=.65f;
+  [Range(0,1)]public float staining=.65f,wetness=.35f;
   public AudioClip dispatch,distressedVoice,lessResponsiveVoice,improvingVoice;
  }
 }

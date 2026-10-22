@@ -11,7 +11,7 @@ namespace EMS.Training {
   readonly List<Vector3> captured=new List<Vector3>();
   PlacementMode previous;
   void Update(){bool active=!Application.isEditor&&controller.Placement!=null&&controller.Placement.Mode==PlacementMode.DummyAlignment&&controller.Placement.Editing;
-   if(meshes&&meshes.enabled!=active)meshes.enabled=active;
+   if(meshes){active=active&&meshes.subsystem!=null;if(meshes.enabled!=active){meshes.enabled=active;if(!active)meshes.DestroyAllMeshes();}}
    if(controller.Placement!=null&&previous!=controller.Placement.Mode){Clear();previous=controller.Placement.Mode;}
   }
   public void Clear(){captured.Clear();Status="Aim at each named surface landmark; capture four fit points, then an independent sternum check. No floor-plane substitution.";}

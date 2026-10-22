@@ -166,7 +166,7 @@ namespace EMS.Training
             var dispatch=Panel("Dispatch",16,608,1248,96);
             Label("Dispatch title",dispatch.transform,"DISPATCH",20,14,150,22,14).color=accent;
             cue=Label("Dispatch message",dispatch.transform,"",180,16,1044,66,21);
-            graphicsPanel=Panel("Graphics settings",340,276,604,312);
+            graphicsPanel=Panel("Graphics settings",340,252,604,356);
             Label("Graphics title",graphicsPanel.transform,"Graphics & performance",20,16,440,32,25);
             Button("Close",graphicsPanel.transform,492,14,92,()=>graphicsPanel.SetActive(false));
             Button("Performance",graphicsPanel.transform,20,62,178,()=>graphics.Apply(EMSGraphicsPreset.Performance));
@@ -177,7 +177,7 @@ namespace EMS.Training
             Label("Reset warning",sessionResetPanel.transform,"Start a new AR session? This clears placement and pauses the encounter. Reset Scenario keeps placement instead.",24,24,550,140,22);
             Button("Keep current session",sessionResetPanel.transform,24,220,260,()=>sessionResetPanel.SetActive(false));
             Button("Clear and start new session",sessionResetPanel.transform,304,220,276,()=>{Placement.NewSession();sessionResetPanel.SetActive(false);setupPanel.SetActive(true);});sessionResetPanel.SetActive(false);
-            Button("New AR session…",graphicsPanel.transform,20,268,260,()=>{sessionResetPanel.SetActive(true);sessionResetPanel.transform.SetAsLastSibling();});
+            Button("New AR session…",graphicsPanel.transform,20,308,260,()=>{sessionResetPanel.SetActive(true);sessionResetPanel.transform.SetAsLastSibling();});
             historyPanel=Panel("Session history",340,144,924,444);
             historyText=Label("Timeline",historyPanel.transform,"",24,20,876,356,18);
             Button("Previous",historyPanel.transform,24,388,140,()=>historyPage--);

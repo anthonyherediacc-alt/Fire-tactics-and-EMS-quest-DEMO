@@ -59,6 +59,7 @@ namespace EMS.Training
    foreach(var c in ghost.GetComponentsInChildren<Collider>(true))c.enabled=false;
    foreach(var r in ghost.GetComponentsInChildren<Renderer>(true))
    {
+    if(r.name=="Ground contact shading"||r.name=="Development wound surface"){r.enabled=false;continue;}
     var mats=r.sharedMaterials;
     for(int i=0;i<mats.Length;i++)
     {
@@ -104,7 +105,7 @@ namespace EMS.Training
    {
     ghost.transform.SetPositionAndRotation(candidate.position+Vector3.up*(Mode==PlacementMode.DummyAlignment?Height:0)+new Vector3(OffsetX,0,OffsetZ),candidate.rotation*Quaternion.Euler(0,Heading,0));
     ghost.transform.localScale=authoredScale*(Mode==PlacementMode.DummyAlignment?Scale:1);
-    Fits=registered||owner.DesktopPreview||FootprintFits();footprint.startColor=footprint.endColor=Fits?Color.cyan:new Color(1,.65f,.1f);
+    Fits=registered||owner.DesktopPreview||FootprintFits();footprint.startColor=footprint.endColor=Fits?Color.cyan:new Color(1,.65f,.1f);footprint.sharedMaterial.color=footprint.startColor;
     if(!failed&&!registered)Message=(Mode==PlacementMode.GroundPlacement?"Ground preview. ":"Dummy setup: manual alignment; no automatic recognition. ")+(Fits?"Detected area fits the body. ":"Ground patch is smaller than the body. Scan a larger area. ")+"Drag outside UI to move; adjust heading, then Place Patient.";
    }
   }
