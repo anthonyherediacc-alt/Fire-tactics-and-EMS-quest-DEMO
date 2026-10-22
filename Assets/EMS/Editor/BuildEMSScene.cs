@@ -18,6 +18,12 @@ public static class BuildEMSScene
     [MenuItem("EMS/Create Training Scene")]
     public static void Build()
     {
+        if(EditorApplication.isPlaying)throw new Exception("Exit Play before setup.");
+        if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty)throw new Exception("Save your scene before setup; unsaved work is preserved.");
+        if(UnityEngine.Object.FindFirstObjectByType<EMSTrainingController>()){EMSGroundSetup.Apply();return;}
+        if(File.Exists("Assets/EMS/Scenes/EMS_GSW_Training.unity")){
+            EditorSceneManager.OpenScene("Assets/EMS/Scenes/EMS_GSW_Training.unity");EMSGroundSetup.Apply();return;
+        }
         const string folder="Assets/EMS/Scenes";
         Directory.CreateDirectory(folder);
         var current=UnityEngine.SceneManagement.SceneManager.GetActiveScene();

@@ -5,7 +5,8 @@ test -d "$APP"
 # Normalize metadata before sealing nested bundles. Sideloadly replaces these
 # ad-hoc signatures with the user's provisioning identity during installation.
 find "$APP" -name Info.plist -type f -exec plutil -convert xml1 {} \;
-/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 0.3.0' "$APP/Info.plist"
+# Keep the version authored by Unity; the artifact name is read from this same plist.
+/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${GITHUB_RUN_NUMBER:-1}" "$APP/Info.plist"
 xattr -cr "$APP"
 while IFS= read -r -d '' LIB; do

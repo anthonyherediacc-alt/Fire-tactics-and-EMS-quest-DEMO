@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b8ff7527be5c754db799d26ec8b1f0c, type: 3}
+  m_Name: Scenario
+  m_EditorClassIdentifier: Assembly-CSharp::EMS.Training.EMSScenarioProfile
+  reviewStatus: Authored demonstration. Community partner / medical director review pending.
+  responsive:
+    pulse: 118
+    systolic: 102
+    diastolic: 66
+    respirations: 26
+    saturation: 96
+    temperature: 36.5
+  lessResponsive:
+    pulse: 138
+    systolic: 82
+    diastolic: 50
+    respirations: 30
+    saturation: 92
+    temperature: 36.5
+  instructorImprovement:
+    pulse: 118
+    systolic: 102
+    diastolic: 66
+    respirations: 26
+    saturation: 96
+    temperature: 36.5
+  timing:
+    distractionAt: 30
+    deteriorationAt: 90
+    reassessmentAt: 150
+    distractions: 1
+    timedEvents: 0

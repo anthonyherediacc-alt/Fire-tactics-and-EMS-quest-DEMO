@@ -12,7 +12,7 @@ public static class EMSVerification
     public static string Run()
     {
         var passed=new List<string>();
-        var c=new EMSCase(); c.Tick(100); Check(c.Elapsed==0,"Unstarted timer advanced");
+        var c=new EMSCase(); c.Settings.timedEvents=true; c.Tick(100); Check(c.Elapsed==0,"Unstarted timer advanced");
         c.Start();c.Tick(4);c.Pause();c.Tick(100);Check(c.Elapsed==4,"Paused timer advanced");passed.Add("Pause freezes event clock");
         c.Start();c.Act(CareAction.BleedingControl);Check(!c.BleedingControlled,"Safety gate bypassed");
         c.Act(CareAction.Safety);c.Act(CareAction.BleedingControl);c.Tick(100);Check(!c.Worsened,"Controlled bleeding still auto-deteriorated");passed.Add("Safety gate and early bleeding control");
@@ -37,7 +37,7 @@ public static class EMSVerification
         var c=UnityEngine.Object.FindAnyObjectByType<EMSTrainingController>();
         Check(c&&c.patient&&c.wound&&c.raycasts&&c.anchors&&c.viewCamera,"Scene references missing");
         c.Begin();Check(!c.Case.Running,"Started before calibration");c.Place();c.LockCalibration();
-        Check(c.Calibrated,"Desktop calibration failed");c.Begin();Check(c.Case.Running,"Start failed after calibration");
+        Check(c.Calibrated,"Desktop calibration failed");c.ConfirmSceneClear();c.Begin();Check(c.Case.Running,"Start failed after calibration");
         c.RecordAction(CareAction.Safety);c.RecordAction(CareAction.MeasureVitals);c.Case.TriggerDeterioration();
         var label=GameObject.Find("Vital snapshot").GetComponent<UnityEngine.UI.Text>();
         c.RecordAction(CareAction.Reassess);c.Case.Pause();

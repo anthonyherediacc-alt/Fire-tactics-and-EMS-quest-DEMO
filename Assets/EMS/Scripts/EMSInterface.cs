@@ -9,9 +9,10 @@ namespace EMS.Training
     {
         Sprite rounded;
         Texture2D roundedTexture;
-        GameObject setupPanel;
+        GameObject setupPanel,dummyPanel,sessionResetPanel;
         readonly Button[] tabs=new Button[4], careButtons=new Button[11];
-        Text sessionBadge, historyText;
+        Text sessionBadge, historyText, reticle;
+        Button placeButton,cancelPlacementButton,previewPlacementButton;
         GameObject historyPanel;
         int historyPage;
         int selectedPage;
@@ -65,6 +66,10 @@ namespace EMS.Training
         }
         void RefreshInterface()
         {
+            if(previewPlacementButton)previewPlacementButton.GetComponentInChildren<Text>().text=Placement.Mode==PlacementMode.DummyAlignment?"Capture 3D landmark":"Preview at reticle";
+            if(reticle)reticle.enabled=Placement.Editing;
+            if(placeButton)placeButton.interactable=Placement.Editing&&Placement.ValidPreview&&!Placement.Busy;
+            if(cancelPlacementButton)cancelPlacementButton.interactable=Placement.Editing&&Placement.HasPlacement&&!Placement.Busy;
             sessionBadge.text=Case.Complete?"HANDOFF COMPLETE":Case.Running?"●  LIVE SESSION":Case.Elapsed>0?"●  PAUSED":Calibrated?"●  READY":"●  SETUP";
             sessionBadge.color=Case.Running?accent:muted;
             for(int i=0;i<careButtons.Length;i++)
@@ -91,7 +96,7 @@ namespace EMS.Training
         {
             if(rounded)Destroy(rounded);
             if(roundedTexture)Destroy(roundedTexture);
-            if(radio&&radio.clip)Destroy(radio.clip);
+            if(radio&&radio.clip&&radio.clip.name=="Dispatch cue")Destroy(radio.clip);
         }
         void BuildUI()
         {
@@ -112,7 +117,7 @@ namespace EMS.Training
             Button("Pause / resume",content,1120,88,144,()=>{if(Case.Running)Case.Pause();else Begin();});
             briefingPage=Panel("Briefing",16,144,304,444);
             Label("Case tag",briefingPage.transform,"CASE 01   /   TRAUMA",20,18,264,24,15).color=accent;
-            Label("Case title",briefingPage.transform,"Warehouse\nresponse",20,54,264,86,32).fontStyle=FontStyle.Bold;
+            Label("Case title",briefingPage.transform,"Road-rage\nshooting",20,54,264,86,32).fontStyle=FontStyle.Bold;
             brief=Label("Case briefing",briefingPage.transform,"",20,150,264,216,19);
             Primary(Button("Begin encounter  →",briefingPage.transform,20,386,264,Begin));
             actionPage=Panel("Actions",16,144,304,444);
@@ -120,13 +125,13 @@ namespace EMS.Training
             for(int i=0;i<labels.Length;i++){var a=(CareAction)i;careButtons[i]=Button(labels[i],actionPage.transform,10,4+i*40,284,()=>RecordAction(a));}
             instructorPage=Panel("Instructor",16,144,304,444);
             eventTimes=Label("Event timing",instructorPage.transform,"",20,14,264,60,17);
-            Slider("Bystander interruption",instructorPage.transform,80,5,180,Case.Settings.distractionAt,v=>Case.Settings.distractionAt=v);
-            Slider("Deterioration",instructorPage.transform,140,20,300,Case.Settings.deteriorationAt,v=>Case.Settings.deteriorationAt=v);
-            Slider("Reassessment cue",instructorPage.transform,200,30,300,Case.Settings.reassessmentAt,v=>Case.Settings.reassessmentAt=v);
-            Button("Save timing",instructorPage.transform,16,260,272,SaveSettings);
-            Button("Trigger deterioration",instructorPage.transform,16,304,272,()=>Case.TriggerDeterioration());
-            Button("Restart initial response",instructorPage.transform,16,348,272,()=>NewEncounter(Encounter.AcuteTrauma));
-            Button("Next case · four days later",instructorPage.transform,16,392,272,()=>NewEncounter(Encounter.DelayedInfection));
+            Button("Scene clear · instructor",instructorPage.transform,16,80,272,ConfirmSceneClear);
+            Button("Responsive / distressed",instructorPage.transform,16,126,272,()=>Case.SetPatientState(DemoPatientState.ResponsiveDistressed));
+            Button("Less responsive",instructorPage.transform,16,172,272,()=>Case.SetPatientState(DemoPatientState.LessResponsive));
+            Button("Instructor improvement",instructorPage.transform,16,218,272,()=>Case.SetPatientState(DemoPatientState.InstructorImprovement));
+            Button("Toggle authored timed events",instructorPage.transform,16,264,272,()=>Case.Settings.timedEvents=!Case.Settings.timedEvents);
+            Slider("Wound side / position",instructorPage.transform,310,-.18f,.18f,.13f,MoveWound);
+            Button("Reset Scenario · keep placement",instructorPage.transform,16,392,272,()=>NewEncounter(Encounter.AcuteTrauma));
             reviewPage=Panel("Review",16,144,304,444);
             Label("Debrief heading",reviewPage.transform,"Session review",20,18,264,36,26);
             report=Label("Debrief",reviewPage.transform,"",20,66,264,270,18);
@@ -135,17 +140,29 @@ namespace EMS.Training
             var vit=Panel("Monitor",340,144,604,112);
             Label("Monitor heading",vit.transform,"PATIENT OBSERVATIONS",20,10,560,22,14).color=accent;
             monitor=Label("Vital snapshot",vit.transform,"",20,38,564,68,20);
-            setupPanel=Panel("Calibration",964,144,300,444);
-            Label("Setup heading",setupPanel.transform,"Spatial alignment",20,16,260,32,25);
-            status=Label("Tracking",setupPanel.transform,"",20,58,260,96,17);
-            Button("Place at reticle",setupPanel.transform,20,164,260,Place);
-            Slider("Heading",setupPanel.transform,216,0,360,0,v=>{if(placing)yaw=v;});
-            Slider("Height above floor",setupPanel.transform,276,0,1.3f,0,v=>{if(placing)elevation=v;});
-            Slider("Wound position · while paused",setupPanel.transform,336,-.18f,.18f,.1f,MoveWound);
-            Primary(Button("Lock alignment",setupPanel.transform,16,396,166,LockCalibration));
-            Button("Reset",setupPanel.transform,190,396,94,Recalibrate);
-            Label("Reticle",content,"+",625,340,30,35,26).color=new Color(1,1,1,.4f);
+            setupPanel=Panel("Placement",964,144,300,444);
+            Button("Ground Placement",setupPanel.transform,10,10,138,()=>Placement.SetMode(PlacementMode.GroundPlacement));
+            Button("Dummy Alignment",setupPanel.transform,152,10,138,()=>Placement.SetMode(PlacementMode.DummyAlignment));
+            status=Label("Tracking",setupPanel.transform,"",16,58,268,120,16);
+            previewPlacementButton=Button("Preview at reticle",setupPanel.transform,16,182,268,()=>{if(Placement.Mode==PlacementMode.DummyAlignment)GetComponent<EMSDummyCalibration>().CaptureNext();else Place();});
+            Slider("Heading",setupPanel.transform,228,0,360,0,v=>Placement.Heading=v);
+            placeButton=Button("Place Patient",setupPanel.transform,16,288,268,LockCalibration);Primary(placeButton);
+            Button("Reposition",setupPanel.transform,16,332,130,Recalibrate);
+            cancelPlacementButton=Button("Cancel",setupPanel.transform,154,332,130,()=>Placement.Cancel());
+            Button("Clear placement",setupPanel.transform,16,378,130,()=>Placement.Clear());
+            Button("Dummy setup",setupPanel.transform,154,378,130,()=>{dummyPanel.SetActive(!dummyPanel.activeSelf);dummyPanel.transform.SetAsLastSibling();});
+            dummyPanel=Panel("Dummy adjustments",340,270,604,330);
+            Label("Dummy notice",dummyPanel.transform,"Manual fit only · trainer unavailable · selective occlusion pending",20,14,564,42,17);
+            Slider("Height (m)",dummyPanel.transform,60,0,1.3f,0,v=>{if(Placement.Mode==PlacementMode.DummyAlignment)Placement.Height=v;});
+            Slider("Lateral offset (m)",dummyPanel.transform,122,-.5f,.5f,0,v=>{if(Placement.Mode==PlacementMode.DummyAlignment)Placement.OffsetX=v;});
+            Slider("Longitudinal offset (m)",dummyPanel.transform,184,-.5f,.5f,0,v=>{if(Placement.Mode==PlacementMode.DummyAlignment)Placement.OffsetZ=v;});
+            Slider("Measured scale only",dummyPanel.transform,246,.8f,1.2f,1,v=>{if(Placement.Mode==PlacementMode.DummyAlignment)Placement.Scale=v;});
+            Button("Dummy moved",dummyPanel.transform,330,80,240,()=>{Placement.Clear();dummyPanel.SetActive(false);});
+            Button("Clear landmark captures",dummyPanel.transform,330,130,240,()=>GetComponent<EMSDummyCalibration>().Clear());
+            Button("Close",dummyPanel.transform,330,180,240,()=>dummyPanel.SetActive(false));dummyPanel.SetActive(false);
+            reticle=Label("Reticle",content,"+",625,340,30,35,26);reticle.color=new Color(1,1,1,.4f);
             Label("View tag",content,"PATIENT VIEW  /  TRAINING SIMULATION",350,562,594,25,14).color=muted;
+            Label("Depth status",content,"",350,588,594,22,13).gameObject.AddComponent<EMSDepthLabel>();
             var dispatch=Panel("Dispatch",16,608,1248,96);
             Label("Dispatch title",dispatch.transform,"DISPATCH",20,14,150,22,14).color=accent;
             cue=Label("Dispatch message",dispatch.transform,"",180,16,1044,66,21);
@@ -156,6 +173,11 @@ namespace EMS.Training
             Button("Balanced",graphicsPanel.transform,214,62,178,()=>graphics.Apply(EMSGraphicsPreset.Balanced));
             Button("High",graphicsPanel.transform,408,62,176,()=>graphics.Apply(EMSGraphicsPreset.High));
             graphicsStatus=Label("Graphics details",graphicsPanel.transform,"",20,116,564,182,18);graphicsPanel.SetActive(false);
+            sessionResetPanel=Panel("New AR session confirmation",340,276,604,312);
+            Label("Reset warning",sessionResetPanel.transform,"Start a new AR session? This clears placement and pauses the encounter. Reset Scenario keeps placement instead.",24,24,550,140,22);
+            Button("Keep current session",sessionResetPanel.transform,24,220,260,()=>sessionResetPanel.SetActive(false));
+            Button("Clear and start new session",sessionResetPanel.transform,304,220,276,()=>{Placement.NewSession();sessionResetPanel.SetActive(false);setupPanel.SetActive(true);});sessionResetPanel.SetActive(false);
+            Button("New AR session…",graphicsPanel.transform,20,268,260,()=>{sessionResetPanel.SetActive(true);sessionResetPanel.transform.SetAsLastSibling();});
             historyPanel=Panel("Session history",340,144,924,444);
             historyText=Label("Timeline",historyPanel.transform,"",24,20,876,356,18);
             Button("Previous",historyPanel.transform,24,388,140,()=>historyPage--);
