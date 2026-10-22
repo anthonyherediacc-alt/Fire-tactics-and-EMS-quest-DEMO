@@ -12,17 +12,17 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      # Frozen Unity export from source commit 02a09e4, not a cloud Unity re-export.
+      # Frozen Unity export from source commit f4d24a0, not a cloud Unity re-export.
       - name: Download verified local Unity export
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          ASSET_ID=$(gh api "repos/$REPOSITORY/releases/421080411/assets" --jq '.[] | select(.name == "ems-ground-ios-export.zip") | .id')
+          ASSET_ID=$(gh api "repos/$REPOSITORY/releases/421087075/assets" --jq '.[] | select(.name == "ems-ground-ios-export.zip") | .id')
           test -n "$ASSET_ID"
           gh api "repos/$REPOSITORY/releases/assets/$ASSET_ID" -H 'Accept: application/octet-stream' > export.zip
-          echo '2f9f44ae4fe208214d3f2742ce370fd496a742591d1b385b89cc2daedb36a51a  export.zip' | shasum -a 256 --check
+          echo 'e540053235268bb471b1b0786e49848bf925e53aaeb58fbd577fda855c8a3b9d  export.zip' | shasum -a 256 --check
           mkdir Xcode
           unzip -q export.zip -d Xcode
           find Xcode -name '*.sh' -exec chmod +x {} \;
