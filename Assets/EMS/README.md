@@ -1,3 +1,9 @@
+# Current Unity demo: ground placement, version 0.4.0
+
+See [the current run guide, code map and validation record](../../Documentation/Ground-Placement.md). The notes below describe earlier versions; the warehouse UI, old mannequin-dependent calibration instructions and automatic default timers are superseded. Original source/license records are retained.
+
+---
+
 ---
 updated: 2026-10-19
 tags: [ems, unity, scenario]

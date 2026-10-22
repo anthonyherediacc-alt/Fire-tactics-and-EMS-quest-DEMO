@@ -149,7 +149,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 0.3.0
+  bundleVersion: 0.4.1
   preloadedAssets:
   - {fileID: 243310260900758058, guid: 57c843ce3a861644e9265ebdf6abc0f3, type: 2}
   - {fileID: 4800000, guid: e7c77f6eaab324a819efdc13b8125a39, type: 3}
@@ -429,7 +429,7 @@ PlayerSettings:
   enableInternalProfiler: 0
   logObjCUncaughtExceptions: 1
   enableCrashReportAPI: 0
-  cameraUsageDescription: Camera access places the EMS training reference in your room.
+  cameraUsageDescription: View the room and place an EMS training patient on detected ground.
   locationUsageDescription: 
   microphoneUsageDescription: 
   bluetoothUsageDescription: 

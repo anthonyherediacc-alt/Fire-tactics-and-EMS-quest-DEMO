@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 300a5b54e60912a49aa94ac1ebd986cf, type: 3}
+  m_Name: DummyProfile
+  m_EditorClassIdentifier: Assembly-CSharp::EMS.Training.EMSDummyProfile
+  trainer: "CRiSis Adult ALS LF03890IP \xB7 measurements not acquired"
+  notes: These are provisional points on the digital model, NOT dimensions of the physical trainer. Review model points before using assisted registration. Actual limb pose must be fitted separately.
+  modelLandmarksReviewed: 0
+  labels:
+  - left shoulder
+  - right shoulder
+  - left hip
+  - right hip
+  - sternum (independent check)
+  modelPoints:
+  - {x: -0.2, y: 0.24, z: 0.4}
+  - {x: 0.2, y: 0.24, z: 0.4}
+  - {x: -0.13, y: 0.17, z: -0.13}
+  - {x: 0.13, y: 0.17, z: -0.13}
+  - {x: 0, y: 0.26, z: 0.3}
+  fitMeasuredUniformScale: 0
+  maximumErrorMeters: 0.03

@@ -9,6 +9,7 @@ namespace EMS.Training
     {
         public float distractionAt = 30, deteriorationAt = 90, reassessmentAt = 150;
         public bool distractions = true;
+        public bool timedEvents = false;
         public void Validate()
         {
             distractionAt = Clamp(distractionAt, 5, 600);
@@ -21,11 +22,15 @@ namespace EMS.Training
     [Serializable] public class CaseReport { public string scenario="GSW-01", createdUtc; public ScenarioSettings settings; public List<LogEntry> entries; }
     public sealed class EMSCase
     {
+        public EMSScenarioProfile Profile;
+        AuthoredVitals Findings => Profile?Profile.Findings(PatientState):null;
+        public int Saturation=>Findings?.saturation ?? (Worsened?92:96);
         public ScenarioSettings Settings = new ScenarioSettings();
         public Encounter Encounter { get; private set; }
         public bool Running { get; private set; }
         public bool Complete { get; private set; }
         public bool Worsened { get; private set; }
+        public DemoPatientState PatientState {get;private set;}
         public bool BleedingControlled { get; private set; }
         public bool VitalsTaken { get; private set; }
         public float Elapsed { get; private set; }
@@ -33,28 +38,29 @@ namespace EMS.Training
         public readonly HashSet<CareAction> Actions = new HashSet<CareAction>();
         public readonly List<LogEntry> Log = new List<LogEntry>();
         bool distractionFired, reassessFired;
-        public int Pulse => Encounter==Encounter.AcuteTrauma ? (Worsened?138:118) : (Worsened?132:122);
-        public int Systolic => Encounter==Encounter.AcuteTrauma ? (Worsened?82:102) : (Worsened?78:88);
-        public int Diastolic => Encounter==Encounter.AcuteTrauma ? (Worsened?50:66) : (Worsened?44:54);
-        public int Respirations => Worsened?30:26;
-        public float Temperature => Encounter==Encounter.AcuteTrauma?36.5f:39.2f;
+        public int Pulse => Findings?.pulse ?? (Encounter==Encounter.AcuteTrauma ? (Worsened?138:118) : (Worsened?132:122));
+        public int Systolic => Findings?.systolic ?? (Encounter==Encounter.AcuteTrauma ? (Worsened?82:102) : (Worsened?78:88));
+        public int Diastolic => Findings?.diastolic ?? (Encounter==Encounter.AcuteTrauma ? (Worsened?50:66) : (Worsened?44:54));
+        public int Respirations => Findings?.respirations ?? (Worsened?30:26);
+        public float Temperature => Findings?.temperature ?? (Encounter==Encounter.AcuteTrauma?36.5f:39.2f);
         public string Brief => Encounter==Encounter.AcuteTrauma
-            ? "Warehouse response. Adult, 34, with a recent gunshot wound to the thigh. Visible severe bleeding. Scene security is not yet confirmed."
+            ? "Reported road-rage shooting. Adult male with a thigh wound. Await the instructor scene-clear event before approaching. Findings and responses are authored training cues, pending instructor review."
             : "NEW ENCOUNTER: four days after the injury. The patient reports missed follow-up, fever and worsening wound pain. The wound is red with drainage. No active major bleeding. Suspect infection with shock.";
         public EMSCase() { Reset(Encounter.AcuteTrauma); }
         public void Reset(Encounter encounter)
         {
             Encounter=encounter; Running=false; Complete=false; Worsened=false; BleedingControlled=false; VitalsTaken=false;
-            Elapsed=0; Actions.Clear(); distractionFired=false; reassessFired=false;
-            Cue="Briefing ready. Calibrate, then start when the instructor is ready.";
+            PatientState=DemoPatientState.ResponsiveDistressed;Elapsed=0; Actions.Clear(); distractionFired=false; reassessFired=false;
+            Cue="Briefing ready. Place and lock the patient, confirm scene clear, then start when the instructor is ready.";
             Record("encounter", Brief);
         }
-        public void Start() { if(Complete)return; Settings.Validate(); Running=true;Record("control","Started/resumed"); }
+        public void Start() { if(Complete)return; Settings.Validate(); if(Elapsed<=0)Cue="Encounter underway. Assess the patient and record care actions."; Running=true;Record("control","Started/resumed"); }
         public void Pause() { if(!Running)return;Running=false;Record("control","Paused"); }
         public void Tick(float dt)
         {
             if(!Running || Complete || dt<=0 || float.IsNaN(dt)||float.IsInfinity(dt))return;
             Elapsed+=dt;
+            if(!Settings.timedEvents)return;
             if(Settings.distractions&&!distractionFired&&Elapsed>=Settings.distractionAt)
             { distractionFired=true; Cue="A bystander interrupts: 'Why are you taking so long?' Delegate communication and continue assessment.";Record("event",Cue); }
             if(!Worsened&&Elapsed>=Settings.deteriorationAt && (Encounter==Encounter.DelayedInfection||!BleedingControlled)) TriggerDeterioration();
@@ -64,8 +70,14 @@ namespace EMS.Training
         public void TriggerDeterioration()
         {
             if(!Running||Complete||Worsened)return;
-            Worsened=true;Cue=Encounter==Encounter.AcuteTrauma?"Patient becomes pale, confused and more hypotensive. Reassess hemorrhage and perfusion.":"Patient becomes more confused and hypotensive. Escalate suspected sepsis/shock care and transport.";
+            PatientState=DemoPatientState.LessResponsive;Worsened=true;Cue=Encounter==Encounter.AcuteTrauma?"Patient becomes pale, confused and more hypotensive. Reassess hemorrhage and perfusion.":"Patient becomes more confused and hypotensive. Escalate suspected sepsis/shock care and transport.";
             Record("event",Cue);
+        }
+        public void SetPatientState(DemoPatientState state)
+        {
+            if(Complete)return;PatientState=state;Worsened=state==DemoPatientState.LessResponsive;
+            Cue="Instructor selected "+state+". Scripted cues; confirm findings against the approved scenario.";
+            Record("instructor-state",Cue);
         }
         public void Act(CareAction action)
         {
@@ -77,7 +89,7 @@ namespace EMS.Training
                 if(Encounter==Encounter.DelayedInfection){Cue="No major external bleeding in this encounter. Investigate infection and perfusion.";Record("not-indicated",Cue);return;}
                 BleedingControlled=true;
             }
-            Actions.Add(action); Record("action",action.ToString());
+            Actions.Add(action); Record("instructor-confirmation",action+"; manually recorded, not sensor-measured");
             switch(action)
             {
                 case CareAction.Safety: Cue="Instructor confirms scene secure and PPE in use."; break;

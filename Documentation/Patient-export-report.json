@@ -1,0 +1,239 @@
+{
+  "source": "C:\\Users\\Antho\\Downloads\\VR Fire Tactics (Caucasion Male) (1).blend",
+  "original_saved": false,
+  "meshes": [
+    {
+      "name": "Human",
+      "source_vertices": 19158,
+      "source_shapes": 28,
+      "modifiers": [
+        {
+          "name": "Armature",
+          "type": "ARMATURE",
+          "levels": null
+        },
+        {
+          "name": "Hide helpers",
+          "type": "MASK",
+          "levels": null
+        },
+        {
+          "name": "Delete.male_casualsuit01",
+          "type": "MASK",
+          "levels": null
+        },
+        {
+          "name": "Delete.shoes02",
+          "type": "MASK",
+          "levels": null
+        }
+      ],
+      "original_skin_weight_range": [
+        0.9998000171035528,
+        1.0000001312437234
+      ],
+      "evaluated_vertices": 7840,
+      "triangles": 15500,
+      "groups": 269,
+      "min_skin_weight": 0.9999998363200575,
+      "max_skin_weight": 1.0000001312437234,
+      "skin_bones": 88
+    },
+    {
+      "name": "Human.eyebrow001",
+      "source_vertices": 124,
+      "source_shapes": 0,
+      "modifiers": [
+        {
+          "name": "Armature",
+          "type": "ARMATURE",
+          "levels": null
+        },
+        {
+          "name": "Subdivision",
+          "type": "SUBSURF",
+          "levels": 0
+        }
+      ],
+      "original_skin_weight_range": [
+        0.999462328851223,
+        1.0000000670552254
+      ],
+      "evaluated_vertices": 124,
+      "triangles": 192,
+      "groups": 9,
+      "min_skin_weight": 0.9999999580904841,
+      "max_skin_weight": 1.0000000670552254,
+      "skin_bones": 9
+    },
+    {
+      "name": "Human.high-poly",
+      "source_vertices": 1064,
+      "source_shapes": 0,
+      "modifiers": [
+        {
+          "name": "Armature",
+          "type": "ARMATURE",
+          "levels": null
+        },
+        {
+          "name": "Subdivision",
+          "type": "SUBSURF",
+          "levels": 0
+        }
+      ],
+      "original_skin_weight_range": [
+        0.9990001916885376,
+        1.000000030733645
+      ],
+      "evaluated_vertices": 1064,
+      "triangles": 2040,
+      "groups": 6,
+      "min_skin_weight": 0.9999999674037099,
+      "max_skin_weight": 1.000000030733645,
+      "skin_bones": 6
+    },
+    {
+      "name": "Human.male_casualsuit01",
+      "source_vertices": 8426,
+      "source_shapes": 0,
+      "modifiers": [
+        {
+          "name": "Armature",
+          "type": "ARMATURE",
+          "levels": null
+        },
+        {
+          "name": "Subdivision",
+          "type": "SUBSURF",
+          "levels": 0
+        }
+      ],
+      "original_skin_weight_range": [
+        0.9970920141786337,
+        1.016980935819447
+      ],
+      "evaluated_vertices": 8426,
+      "triangles": 16672,
+      "groups": 46,
+      "min_skin_weight": 0.9999990034848452,
+      "max_skin_weight": 1.0000001655425876,
+      "skin_bones": 46
+    },
+    {
+      "name": "Human.shoes02",
+      "source_vertices": 1594,
+      "source_shapes": 0,
+      "modifiers": [
+        {
+          "name": "Armature",
+          "type": "ARMATURE",
+          "levels": null
+        },
+        {
+          "name": "Subdivision",
+          "type": "SUBSURF",
+          "levels": 0
+        }
+      ],
+      "original_skin_weight_range": [
+        0.9917000532150269,
+        1.0612999498844147
+      ],
+      "evaluated_vertices": 1594,
+      "triangles": 3064,
+      "groups": 8,
+      "min_skin_weight": 0.9999999403953552,
+      "max_skin_weight": 1.000000074505806,
+      "skin_bones": 8
+    },
+    {
+      "name": "Human.short01",
+      "source_vertices": 2984,
+      "source_shapes": 0,
+      "modifiers": [
+        {
+          "name": "Armature",
+          "type": "ARMATURE",
+          "levels": null
+        },
+        {
+          "name": "Subdivision",
+          "type": "SUBSURF",
+          "levels": 0
+        }
+      ],
+      "original_skin_weight_range": [
+        0.9980795979499817,
+        1.0000779097899795
+      ],
+      "evaluated_vertices": 2984,
+      "triangles": 3678,
+      "groups": 12,
+      "min_skin_weight": 0.9999999050050974,
+      "max_skin_weight": 1.0000001341104507,
+      "skin_bones": 12
+    },
+    {
+      "name": "Human.teeth_base",
+      "source_vertices": 3868,
+      "source_shapes": 0,
+      "modifiers": [
+        {
+          "name": "Armature",
+          "type": "ARMATURE",
+          "levels": null
+        },
+        {
+          "name": "Subdivision",
+          "type": "SUBSURF",
+          "levels": 0
+        }
+      ],
+      "original_skin_weight_range": [
+        1.0,
+        1.0
+      ],
+      "evaluated_vertices": 3868,
+      "triangles": 7120,
+      "groups": 2,
+      "min_skin_weight": 1.0,
+      "max_skin_weight": 1.0,
+      "skin_bones": 2
+    },
+    {
+      "name": "Human.tongue01",
+      "source_vertices": 226,
+      "source_shapes": 0,
+      "modifiers": [
+        {
+          "name": "Armature",
+          "type": "ARMATURE",
+          "levels": null
+        },
+        {
+          "name": "Subdivision",
+          "type": "SUBSURF",
+          "levels": 0
+        }
+      ],
+      "original_skin_weight_range": [
+        0.9986000042408705,
+        1.000000124797225
+      ],
+      "evaluated_vertices": 226,
+      "triangles": 448,
+      "groups": 17,
+      "min_skin_weight": 0.9999998938292265,
+      "max_skin_weight": 1.000000124797225,
+      "skin_bones": 17
+    }
+  ],
+  "skeleton": {
+    "name": "Human.rig",
+    "bones": 160,
+    "pose_position": "POSE"
+  },
+  "export": "C:\\Users\\Antho\\Documents\\Codex\\2026-10-19\\github-plugin-github-openai-curated-remote\\work\\ems-scenario\\patient\\team\\TeamPatient_AnimationReady.glb",
+  "bytes": 1813140
+}
