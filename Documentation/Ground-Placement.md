@@ -82,7 +82,7 @@ Surface capture needs a meshing-capable device; it is unavailable in desktop pre
 | Placement, anchors, recovery and mode changes | `Scripts/EMSPlacement.cs` |
 | Depth capability status | `Scripts/EMSCapabilities.cs` |
 | Dummy points, fitting and surface capture | `EMSDummyProfile.cs`, `EMSLandmarkFit.cs`, `EMSDummyCalibration.cs` |
-| Wound location/radius/blood and audio clips | `GroundDemo/Patient.asset`, `EMSPatientPresentation.cs`, `Shaders/PatientSurface.shader` |
+| Wound location/radius/blood/staining/wetness and audio clips | `GroundDemo/Patient.asset`, `EMSPatientPresentation.cs`, `Shaders/PatientSurface.shader` |
 | Lighting and graphics presets | `EMSRoomLighting.cs`, `EMSGraphicsSettings.cs` |
 | Connected scene/prefab setup | `Editor/EMSGroundSetup.cs → Apply()` |
 | Xcode export | `Editor/EMSGroundSetup.cs → ExportIOS()` |
@@ -129,3 +129,5 @@ The implementation consulted the **installed** AR Foundation 6.6.2 / URP 17.6.0 
 - [URP documentation](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.6/manual/index.html)
 
 The existing project README retains the original Unity-sample attribution and licenses and the superseded Quaternius/UMRAM asset attribution. No new third-party character was purchased or imported for this update. Clinical findings remain authored demonstration data awaiting partner/medical-direction review; they are not sourced treatment thresholds.
+
+See [the dated validation record and actual Editor captures](Validation-2026-10-22.md) for the final export evidence and visual acceptance limits.
