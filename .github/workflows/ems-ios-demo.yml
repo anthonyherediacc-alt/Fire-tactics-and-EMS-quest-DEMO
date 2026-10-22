@@ -12,17 +12,17 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      # Frozen Unity export from source commit f4d24a0, not a cloud Unity re-export.
+      # Frozen Unity export from source commit f19dc72, not a cloud Unity re-export.
       - name: Download verified local Unity export
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          ASSET_ID=$(gh api "repos/$REPOSITORY/releases/421087075/assets" --jq '.[] | select(.name == "ems-ground-ios-export.zip") | .id')
+          ASSET_ID=$(gh api "repos/$REPOSITORY/releases/421163959/assets" --jq '.[] | select(.name == "ems-ground-ios-export.zip") | .id')
           test -n "$ASSET_ID"
           gh api "repos/$REPOSITORY/releases/assets/$ASSET_ID" -H 'Accept: application/octet-stream' > export.zip
-          echo 'e540053235268bb471b1b0786e49848bf925e53aaeb58fbd577fda855c8a3b9d  export.zip' | shasum -a 256 --check
+          echo '657372e4c72c333c9eb59587755e5420777ed92d2599edcd223a98ecdb1d1e49  export.zip' | shasum -a 256 --check
           mkdir Xcode
           unzip -q export.zip -d Xcode
           find Xcode -name '*.sh' -exec chmod +x {} \;
@@ -41,7 +41,7 @@ jobs:
           test -n "$APP"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
           VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
-          test "$VERSION" = '0.4.0' 
+          test "$VERSION" = '0.4.1' 
           mkdir -p Payload dist
           cp -R "$APP" Payload/
           NAME="EMS-Ground-v${VERSION}-build${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA:0:7}"
@@ -64,4 +64,5 @@ jobs:
           name: xcode-build-log
           path: xcode-build.log
           if-no-files-found: ignore
+
 
