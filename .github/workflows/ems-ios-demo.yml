@@ -1,8 +1,8 @@
-name: EMS iPhone demo (unsigned IPA)
+name: EMS Ground Placement iPhone demo
 on:
   push:
-    branches: [codex/ems-ios-demo]
-    paths: ['.github/workflows/ems-ios-demo.yml']
+    branches: [codex/ems-ios-demo, codex/ground-placement]
+    paths: ['.github/workflows/ems-ios-demo.yml', '.github/scripts/prepare-ipa.sh']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,16 +12,17 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+      # Frozen Unity export from source commit 02a09e4, not a cloud Unity re-export.
       - name: Download verified local Unity export
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          ASSET_ID=$(gh api "repos/$REPOSITORY/releases/417936501/assets" --jq '.[] | select(.name == "ems-ios-export.zip") | .id')
+          ASSET_ID=$(gh api "repos/$REPOSITORY/releases/421080411/assets" --jq '.[] | select(.name == "ems-ground-ios-export.zip") | .id')
           test -n "$ASSET_ID"
           gh api "repos/$REPOSITORY/releases/assets/$ASSET_ID" -H 'Accept: application/octet-stream' > export.zip
-          echo 'd67dfb9f73720f5a3c1b6ef2f2025bce7269db1a363dd0cdc2ba4245a5943ada  export.zip' | shasum -a 256 --check
+          echo '2f9f44ae4fe208214d3f2742ce370fd496a742591d1b385b89cc2daedb36a51a  export.zip' | shasum -a 256 --check
           mkdir Xcode
           unzip -q export.zip -d Xcode
           find Xcode -name '*.sh' -exec chmod +x {} \;
@@ -39,10 +40,11 @@ jobs:
           APP=$(find DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d -print -quit)
           test -n "$APP"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
-          VERSION=0.3.0
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          test "$VERSION" = '0.4.0' 
           mkdir -p Payload dist
           cp -R "$APP" Payload/
-          NAME="EMS-Demo-v${VERSION}-build${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          NAME="EMS-Ground-v${VERSION}-build${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA:0:7}"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${GITHUB_RUN_NUMBER}" "Payload/$(basename "$APP")/Info.plist"
           bash .github/scripts/prepare-ipa.sh "Payload/$(basename "$APP")"
           zip -qry "dist/$NAME.ipa" Payload
