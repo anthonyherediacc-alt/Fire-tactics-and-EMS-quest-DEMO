@@ -1,0 +1,69 @@
+name: EMS AR Preview iPhone build
+on:
+  push:
+    branches: [codex/ems-ar-preview-0-5-1]
+    paths: ['.github/workflows/ems-ar-preview.yml', 'BuildInputs/ems-ar-preview-0.5.1.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download and verify the new Unity export
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          INPUT=BuildInputs/ems-ar-preview-0.5.1.json
+          ASSET_ID=$(jq -r '.xcode_asset_id' "$INPUT")
+          SHA=$(jq -r '.xcode_sha256' "$INPUT")
+          gh api "repos/$REPOSITORY/releases/assets/$ASSET_ID" -H 'Accept: application/octet-stream' > export.zip
+          printf '%s  export.zip\n' "$SHA" | shasum -a 256 --check
+          mkdir Xcode
+          unzip -q export.zip -d Xcode
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Xcode/Info.plist)" = '0.5.1'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :UIFileSharingEnabled' Xcode/Info.plist)" = 'true'
+          find Xcode -name '*.sh' -exec chmod +x {} \;
+      - name: Compile for iPhone
+        run: |
+          set -euo pipefail
+          export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          xcodebuild -version
+          xcodebuild -project Xcode/Unity-iPhone.xcodeproj -scheme Unity-iPhone \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee xcode-build.log
+      - name: Package and verify IPA for Sideloadly
+        run: |
+          set -euo pipefail
+          APP=$(find DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d -print -quit)
+          test -n "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = 'com.emstraining.arpreview'
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          test "$VERSION" = '0.5.1'
+          mkdir -p Payload dist
+          cp -R "$APP" Payload/
+          NAME="EMS-AR-Preview-v${VERSION}-build${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA:0:7}"
+          bash .github/scripts/prepare-ipa.sh "Payload/$(basename "$APP")"
+          zip -qry "dist/$NAME.ipa" Payload
+          mkdir roundtrip
+          unzip -q "dist/$NAME.ipa" -d roundtrip
+          codesign --verify --deep --strict --verbose=2 "roundtrip/Payload/$(basename "$APP")"
+          shasum -a 256 "dist/$NAME.ipa" > dist/SHA256SUMS.txt
+          echo "IPA_NAME=$NAME" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.IPA_NAME }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ems-ar-preview-xcode-build-log
+          path: xcode-build.log
+          if-no-files-found: ignore
