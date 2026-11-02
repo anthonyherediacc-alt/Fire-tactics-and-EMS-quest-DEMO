@@ -1,24 +1,25 @@
 {
-  "unity": "6000.6.6f1",
-  "xcode_asset_id": 702928052,
-  "release_id": 431884414,
-  "xcode_sha256": "1fa66897f57e5255e042dc6bb337a5c070595bab3569b5c8c0aafb4ced80b15f",
   "release_url": "https://github.com/anthonyherediacc-alt/My-project/releases/tag/ems-ar-preview-0.5.1-inputs-20261102",
-  "source_sha256": "02753744d825c79cc4d0b060b0fa4d1be91fb8909e7768c8265944d5f125a9d5",
+  "release_id": 431884414,
+  "source_asset_id": 702947561,
   "version": "0.5.1",
-  "source_asset_id": 702930332,
+  "xcode_asset_id": 702945867,
+  "input_revision": 2,
+  "xcode_sha256": "aa947cde5db4f92ed91cf32102d4957dc7f387823ffc2d8b91fe199d20a4ddb0",
+  "unity": "6000.6.6f1",
   "assets": {
     "EMS-AR-Preview-Unity-source.zip": {
-      "id": 702930332,
-      "sha256": "02753744d825c79cc4d0b060b0fa4d1be91fb8909e7768c8265944d5f125a9d5",
-      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.5.1-inputs-20261102/EMS-AR-Preview-Unity-source.zip",
-      "size": 47744770
+      "size": 47744707,
+      "sha256": "cd8332593ff6f9ef9e80fb2737d0921980fa348a244f03d0222e8715c367ef55",
+      "id": 702947561,
+      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.5.1-inputs-20261102/EMS-AR-Preview-Unity-source-r2.zip"
     },
     "EMS-AR-Preview-iOS-Xcode.zip": {
-      "id": 702928052,
-      "sha256": "1fa66897f57e5255e042dc6bb337a5c070595bab3569b5c8c0aafb4ced80b15f",
-      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.5.1-inputs-20261102/EMS-AR-Preview-iOS-Xcode.zip",
-      "size": 354819024
+      "size": 354819017,
+      "sha256": "aa947cde5db4f92ed91cf32102d4957dc7f387823ffc2d8b91fe199d20a4ddb0",
+      "id": 702945867,
+      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.5.1-inputs-20261102/EMS-AR-Preview-iOS-Xcode-r2.zip"
     }
-  }
+  },
+  "source_sha256": "cd8332593ff6f9ef9e80fb2737d0921980fa348a244f03d0222e8715c367ef55"
 }

@@ -25,6 +25,7 @@ jobs:
           printf '%s  export.zip\n' "$SHA" | shasum -a 256 --check
           mkdir Xcode
           unzip -q export.zip -d Xcode
+          plutil -lint Xcode/Info.plist
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Xcode/Info.plist)" = '0.5.1'
           test "$(/usr/libexec/PlistBuddy -c 'Print :UIFileSharingEnabled' Xcode/Info.plist)" = 'true'
           find Xcode -name '*.sh' -exec chmod +x {} \;
