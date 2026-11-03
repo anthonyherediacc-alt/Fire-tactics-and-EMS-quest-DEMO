@@ -1,24 +1,24 @@
 {
-  "xcode_sha256": "04d4727b1d76acbc032981c68bd385bc5567a9f82e745401e8e75b4fbd485552",
-  "unity": "6000.6.6f1",
   "assets": {
     "EMS-AR-Preview-iOS-Xcode.zip": {
-      "id": 703634170,
-      "sha256": "04d4727b1d76acbc032981c68bd385bc5567a9f82e745401e8e75b4fbd485552",
-      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.6.2-inputs-20261102/EMS-AR-Preview-iOS-Xcode.zip",
-      "size": 355484285
+      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.6.2-inputs-20261102-r2/EMS-AR-Preview-iOS-Xcode.zip",
+      "size": 355484682,
+      "id": 703660731,
+      "sha256": "0926f45355b29f83ee8b4fce8fc5478b16b8fc22ff727bcf38f8f570295fe7b2"
     },
     "EMS-AR-Preview-Unity-source.zip": {
-      "id": 703636010,
-      "sha256": "ccf1d16f4fcbcc60e660fe2a1817146bde5dbb69394e814f7d60ab87e7fe70fa",
-      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.6.2-inputs-20261102/EMS-AR-Preview-Unity-source.zip",
-      "size": 48038181
+      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.6.2-inputs-20261102-r2/EMS-AR-Preview-Unity-source.zip",
+      "size": 48038181,
+      "id": 703661911,
+      "sha256": "c979778c5fae0d838f457f4c4cbe54254a3cb10dd634fcd07380e8576b393537"
     }
   },
-  "xcode_asset_id": 703634170,
-  "release_id": 432103415,
-  "release_url": "https://github.com/anthonyherediacc-alt/My-project/releases/tag/ems-ar-preview-0.6.2-inputs-20261102",
-  "source_asset_id": 703636010,
+  "xcode_sha256": "0926f45355b29f83ee8b4fce8fc5478b16b8fc22ff727bcf38f8f570295fe7b2",
+  "source_asset_id": 703661911,
+  "release_id": 432109866,
+  "source_sha256": "c979778c5fae0d838f457f4c4cbe54254a3cb10dd634fcd07380e8576b393537",
+  "xcode_asset_id": 703660731,
   "version": "0.6.2",
-  "source_sha256": "ccf1d16f4fcbcc60e660fe2a1817146bde5dbb69394e814f7d60ab87e7fe70fa"
+  "release_url": "https://github.com/anthonyherediacc-alt/My-project/releases/tag/ems-ar-preview-0.6.2-inputs-20261102-r2",
+  "unity": "6000.6.6f1"
 }
