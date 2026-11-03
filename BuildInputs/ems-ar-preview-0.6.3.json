@@ -1,0 +1,24 @@
+{
+  "release_url": "https://github.com/anthonyherediacc-alt/My-project/releases/tag/ems-ar-preview-0.6.3-inputs-20261103",
+  "unity": "6000.6.6f1",
+  "assets": {
+    "EMS-AR-Preview-Unity-source.zip": {
+      "size": 48039709,
+      "id": 703873395,
+      "sha256": "2771135b2d18b1c739491b53819392d2f266044ef116d7a23b2532abe690bbef",
+      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.6.3-inputs-20261103/EMS-AR-Preview-Unity-source.zip"
+    },
+    "EMS-AR-Preview-iOS-Xcode.zip": {
+      "size": 355488297,
+      "id": 703871898,
+      "sha256": "7303666fc2e68829ccc4659731eaecbd741309508762a81587c9c3a0704b7d05",
+      "url": "https://github.com/anthonyherediacc-alt/My-project/releases/download/ems-ar-preview-0.6.3-inputs-20261103/EMS-AR-Preview-iOS-Xcode.zip"
+    }
+  },
+  "source_sha256": "2771135b2d18b1c739491b53819392d2f266044ef116d7a23b2532abe690bbef",
+  "xcode_asset_id": 703871898,
+  "version": "0.6.3",
+  "source_asset_id": 703873395,
+  "release_id": 432176712,
+  "xcode_sha256": "7303666fc2e68829ccc4659731eaecbd741309508762a81587c9c3a0704b7d05"
+}

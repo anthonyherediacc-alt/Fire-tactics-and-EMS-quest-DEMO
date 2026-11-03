@@ -2,7 +2,7 @@ name: EMS AR Preview iPhone build
 on:
   push:
     branches: [codex/ems-ar-preview-0-5-1]
-    paths: ['.github/workflows/ems-ar-preview.yml', 'BuildInputs/ems-ar-preview-0.6.2.json']
+    paths: ['.github/workflows/ems-ar-preview.yml', 'BuildInputs/ems-ar-preview-0.6.3.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          INPUT=BuildInputs/ems-ar-preview-0.6.2.json
+          INPUT=BuildInputs/ems-ar-preview-0.6.3.json
           ASSET_ID=$(jq -r '.xcode_asset_id' "$INPUT")
           SHA=$(jq -r '.xcode_sha256' "$INPUT")
           gh api "repos/$REPOSITORY/releases/assets/$ASSET_ID" -H 'Accept: application/octet-stream' > export.zip
@@ -26,7 +26,7 @@ jobs:
           mkdir Xcode
           unzip -q export.zip -d Xcode
           plutil -lint Xcode/Info.plist
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Xcode/Info.plist)" = '0.6.2'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Xcode/Info.plist)" = '0.6.3'
           test "$(/usr/libexec/PlistBuddy -c 'Print :UIFileSharingEnabled' Xcode/Info.plist)" = 'true'
           find Xcode -name '*.sh' -exec chmod +x {} \;
       - name: Compile for iPhone
@@ -45,7 +45,7 @@ jobs:
           test -n "$APP"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = 'com.emstraining.arpreview'
           VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
-          test "$VERSION" = '0.6.2'
+          test "$VERSION" = '0.6.3'
           mkdir -p Payload dist
           cp -R "$APP" Payload/
           NAME="EMS-AR-Preview-v${VERSION}-build${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA:0:7}"
