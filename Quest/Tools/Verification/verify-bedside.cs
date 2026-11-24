@@ -43,6 +43,7 @@ try{
  Check(!padCue.enabled,"Release hides the placement outline");
  l.transform.position=pad.transform.position+pad.transform.up*.024f;await Wait(280);
  Check(c.Case.Trauma.Pressure,"Opposite free hand maintains pressure on the resting pad");
+ Check(c.GetComponent<EMS.Training.EMSWoundFlow>().Flow<.23f,"Maintained pad pressure visibly attenuates the wound stream");
  r.transform.position=l.transform.position;l.transform.position+=c.patient.up*.30f;await Wait(260);
  Check(c.Case.Trauma.Pressure,"Right hand can take over contact from left");
  c.Case.Pause();await Wait();Check(!c.Case.Trauma.Pressure,"Pause clears virtual hand pressure");

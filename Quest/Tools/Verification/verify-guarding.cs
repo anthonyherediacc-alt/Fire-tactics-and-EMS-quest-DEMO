@@ -22,7 +22,7 @@ try{
  rig.Sample(1.65f,state);var raised=wrist.position;var active=guard.GuardAmount;float expressive=guard.WinceAmount;
  Check(active>.62f&&expressive>.6f&&skin.GetBlendShapeWeight(brow)>55,"Distressed patient guards the injured side and tightens the brow");
  var m=new Mesh();skin.BakeMesh(m);var tense=m.vertices;guard.Remove();skin.BakeMesh(m);float browMotion=tense.Zip(m.vertices,(a,b)=>Vector3.Distance(a,b)).Max();UnityEngine.Object.Destroy(m);
- Check(Vector3.Distance(raised,wrist.position)>.025f&&browMotion>.001f,"Wrist and actual facial vertices move away from their native clip pose");
+ Check(Vector3.Distance(raised,wrist.position)>.025f&&browMotion>.001f,"Guarding moves the wrist and actual facial vertices beyond the underlying pose");
  rig.Sample(1.65f,EMS.Training.DemoPatientState.LessResponsive);Check(guard.GuardAmount<active*.15f,"Reduced responsiveness attenuates voluntary guarding");
  rig.Sample(1.65f,EMS.Training.DemoPatientState.InstructorImprovement);Check(guard.GuardAmount<active*.4f&&guard.GuardAmount>active*.2f,"Improving state has an intermediate guarding effort");
  rig.Sample(5,state);float baseline=guard.WinceAmount;rig.TryReact(EMS.Training.EMSDemoReaction.WoundStartle);rig.Reactions.Advance(.19f);rig.Sample(5,state);

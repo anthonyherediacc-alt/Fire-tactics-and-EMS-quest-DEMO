@@ -24,10 +24,13 @@ namespace EMS.Training
         float elapsed;
         EMSPatientReactions reactions;
         EMSPatientGuarding guarding;
+        EMSProceduralDistress procedural;
+        public bool Procedural => procedural!=null && procedural.Ready;
+        public float Recoil => Procedural?procedural.Recoil:0;
         public EMSPatientGuarding Guarding => guarding;
         public EMSPatientReactions Reactions => reactions;
         public bool TryReact(EMSDemoReaction kind) => !MotionPaused && IsConfigured && reactions != null && reactions.TryStart(kind);
-        public bool IsConfigured => rigRoot && clips != null && clips.Length == 3 && clips.All(c=>c);
+        public bool IsConfigured => rigRoot && (Procedural || clips != null && clips.Length == 3 && clips.All(c=>c));
         public int AnimatedJointCount => bones.Length;
         public float ElapsedSeconds => elapsed;
         public Transform RigRoot => rigRoot;
@@ -35,12 +38,16 @@ namespace EMS.Training
         public void Initialize(Transform root=null) { Bind(root ? root : transform.Find("Patient — animated team model")); }
         public void Bind(Transform root)
         {
-            guarding?.Dispose();guarding=null;reactions?.Reset();RestorePose(); DestroyGraph(); rigRoot=root;elapsed=0;
+            guarding?.Dispose();guarding=null;procedural=null;reactions?.Reset();RestorePose(); DestroyGraph(); rigRoot=root;elapsed=0;
             reactions=new EMSPatientReactions(transform,root);
             if(!root){bones=Array.Empty<Transform>();rest=Array.Empty<Quaternion>();return;}
             bones=root.GetComponentsInChildren<Transform>(true);rest=bones.Select(b=>b.localRotation).ToArray();
             weights[0]=1;weights[1]=weights[2]=0;
-            if(Application.isPlaying && IsConfigured){guarding=new EMSPatientGuarding(transform,root);CreateGraph();}
+            if(Application.isPlaying){
+                procedural=new EMSProceduralDistress(transform,root);
+                guarding=new EMSPatientGuarding(transform,root);
+                if(Procedural)Evaluate(0);else if(IsConfigured)CreateGraph();
+            }
         }
         void CreateGraph()
         {
@@ -74,16 +81,19 @@ namespace EMS.Training
         }
         void Evaluate(float seconds)
         {
-            if(!graph.IsValid())return;
             guarding?.Remove();reactions?.RemoveOverlay();
-            for(int i=0;i<3;i++){players[i].SetTime(Mathf.Repeat(seconds,clips[i].length));players[i].SetSpeed(0);mixer.SetInputWeight(i,weights[i]);}
-            graph.Evaluate(0);
             float expression=weights[0]+weights[1]*.09f+weights[2]*.30f;
+            if(Procedural)procedural.Apply(seconds,expression,reactions.Intensity,guarding?.Episode?.Support>.05f);
+            else{
+                if(!graph.IsValid())return;
+                for(int i=0;i<3;i++){players[i].SetTime(Mathf.Repeat(seconds,clips[i].length));players[i].SetSpeed(0);mixer.SetInputWeight(i,weights[i]);}
+                graph.Evaluate(0);
+            }
             reactions?.Apply(expression);
             guarding?.Apply(seconds,expression,reactions?.Intensity??0);
         }
         public void RestorePose(){ for(int i=0;i<bones.Length;i++)if(bones[i])bones[i].localRotation=rest[i]; }
-        public void ResetPlayback(){guarding?.Reset();reactions?.Reset();elapsed=0;weights[0]=1;weights[1]=weights[2]=0;RestorePose();Evaluate(0);}
+        public void ResetPlayback(){guarding?.Reset();procedural?.Reset();reactions?.Reset();elapsed=0;weights[0]=1;weights[1]=weights[2]=0;RestorePose();Evaluate(0);}
         static bool Finite(float v)=>!float.IsNaN(v)&&!float.IsInfinity(v);
         void DestroyGraph(){ if(graph.IsValid())graph.Destroy(); }
         void OnDestroy(){guarding?.Dispose();DestroyGraph();}

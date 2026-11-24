@@ -87,7 +87,8 @@ namespace EMS.Training
             Body.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;Body.interpolation=RigidbodyInterpolation.Interpolate;
             Grab=gameObject.AddComponent<XRGrabInteractable>();Grab.interactionLayers=1<<2;
             Grab.colliders.Clear();foreach(var collider in GetComponentsInChildren<Collider>(true))if(collider.enabled)Grab.colliders.Add(collider);
-            Grab.movementType=XRBaseInteractable.MovementType.VelocityTracking;Grab.useDynamicAttach=true;Grab.throwOnDetach=true;Grab.throwVelocityScale=.7f;Grab.throwAngularVelocityScale=.4f;Grab.retainTransformParent=false;
+            Grab.movementType=kind==EMSProp.BagValveMask?XRBaseInteractable.MovementType.Kinematic:XRBaseInteractable.MovementType.VelocityTracking;
+            Grab.useDynamicAttach=true;Grab.throwOnDetach=true;Grab.throwVelocityScale=.7f;Grab.throwAngularVelocityScale=.4f;Grab.retainTransformParent=false;
             Grab.selectFilters.Add(new UnityEngine.XR.Interaction.Toolkit.Filtering.XRSelectFilterDelegate((hand,_)=>{
                 if(!Station.Active&&!Held)return false;
                 if((Kind==EMSProp.BagValveMask||Kind==EMSProp.OxygenMask)&&Held)

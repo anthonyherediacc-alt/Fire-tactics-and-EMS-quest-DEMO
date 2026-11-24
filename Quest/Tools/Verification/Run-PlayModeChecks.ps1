@@ -1,9 +1,11 @@
+param([string[]]$Only)
 $ErrorActionPreference='Stop'
 $unity=(Get-Command unity -ErrorAction Stop).Source
 $project=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $work=Join-Path $project 'Temp/EMSVerification'
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $tests=@(
+ @('verify-flow-and-recoil.cs','flow-and-recoil-test.txt'),
  @('verify-partner.cs','partner-test.txt'),
  @('verify-guarding.cs','guarding-test.txt'),
  @('verify-bedside.cs','bedside-test.txt'),
@@ -17,8 +19,11 @@ $tests=@(
  @('verify-hands-limbs.cs','hands-limbs-test.txt'),
  @('verify-airway-and-hands.cs','airway-and-hands.txt')
 )
+$reportPath=Join-Path $work 'equipment-verification.json'
 $receipts=@()
+if($Only -and (Test-Path -LiteralPath $reportPath)){$receipts=@(Get-Content -Raw -LiteralPath $reportPath | ConvertFrom-Json | Where-Object {$_.test -notin $Only})}
 foreach($test in $tests){
+ if($Only -and $test[0] -notin $Only){continue}
  $result=Join-Path $work $test[1]
  $prior=if(Test-Path -LiteralPath $result){(Get-Item -LiteralPath $result).LastWriteTimeUtc}else{[datetime]::MinValue}
  $response=& $unity command script eval_file --project-path $project --caller plugin --skill unity-cli --format json -- --file (Join-Path $PSScriptRoot $test[0])

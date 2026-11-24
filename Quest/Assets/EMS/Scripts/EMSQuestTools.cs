@@ -121,6 +121,7 @@ namespace EMS.Training
             BuildTargets();Select(EMSAssessmentTool.Inspect);
             Physical=gameObject.AddComponent<EMSPhysicalStation>();Physical.Initialize(owner);
             Partner=gameObject.AddComponent<EMSTeamPartner>();Partner.Initialize(owner);CrewVoice=gameObject.AddComponent<EMSCrewVoice>();
+            gameObject.AddComponent<EMSWoundFlow>().Initialize(owner);
         }
         static string Name(EMSAssessmentTool tool)=>tool==EMSAssessmentTool.PulseOximeter?"Pulse oximeter":tool==EMSAssessmentTool.BloodPressureCuff?"Blood-pressure cuff":tool.ToString();
         static string Site(EMSAssessmentTool tool)=>tool==EMSAssessmentTool.Stethoscope?"chest":tool==EMSAssessmentTool.PulseOximeter?"index finger":tool==EMSAssessmentTool.BloodPressureCuff?"upper arm":"eyes";

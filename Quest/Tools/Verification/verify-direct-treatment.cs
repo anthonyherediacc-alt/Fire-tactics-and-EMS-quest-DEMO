@@ -13,7 +13,8 @@ async void Verify(){
   if(carry){float clearance=UnityEngine.Mathf.Max(station.Tray.position.y+.35f,h.transform.position.y+.15f,point().y+.35f);
   h.transform.position=new UnityEngine.Vector3(h.transform.position.x,clearance,h.transform.position.z);await Wait(350);
   h.transform.SetPositionAndRotation(new UnityEngine.Vector3(point().x,clearance,point().z),rotation);await Wait(350);}
-  double start=UnityEditor.EditorApplication.timeSinceStartup;while((UnityEditor.EditorApplication.timeSinceStartup-start)*1000<milliseconds){h.transform.SetPositionAndRotation(point(),rotation);await Wait(16);}}
+  float start=c.Case.Elapsed;double deadline=UnityEditor.EditorApplication.timeSinceStartup+2*milliseconds/1000.0+4;
+  while((c.Case.Elapsed-start)*1000<milliseconds&&UnityEditor.EditorApplication.timeSinceStartup<deadline){h.transform.SetPositionAndRotation(point(),rotation);await Wait(16);}}
  try{
  c.NewEncounter(EMS.Training.Encounter.AcuteTrauma);c.SetDeteriorationWindow(600);c.Case.Start();c.QuestAudio.RestoreOutput();await Wait(200);
  foreach(var driver in UnityEngine.Object.FindObjectsByType<UnityEngine.InputSystem.XR.TrackedPoseDriver>())driver.enabled=false;

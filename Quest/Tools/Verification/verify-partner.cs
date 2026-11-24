@@ -28,7 +28,8 @@ try{
  Button("Bring gauze").onClick.Invoke();await Until(()=>pad.PartnerCarrying&&(pad.transform.position-start).magnitude>.16f,5000);
  Check(pad.PartnerCarrying&&!pad.Attached&&!pad.Completed,"Crew presents the existing graspable gauze without treating the patient");
  Button("Cancel assignment").onClick.Invoke();Check(!pad.PartnerCarrying&&crew.Order==activeOrder,"Cancellation releases equipment and clears the assignment");
- Check(c.Case.Log.Count(e=>e.kind=="crew-order")==3&&c.Case.Log.Count(e=>e.kind=="crew-report")==2,"Debrief records each order and completed report");
+ var encounterLog=c.Case.Log.Where(e=>e.encounterNumber==c.Case.EncounterNumber).ToList();
+ Check(encounterLog.Count(e=>e.kind=="crew-order")==3&&encounterLog.Count(e=>e.kind=="crew-report")==2,"Debrief records each order and completed report for this encounter");
  Check((c.patient.position-patientRoot).magnitude<.0005f,"Delegation leaves the patient placement anchor intact");
  Button("Back").onClick.Invoke();c.NewEncounter(EMS.Training.Encounter.AcuteTrauma);await Wait(200);
  Check(crew.Reports==0&&crew.Order==activeOrder&&crew.LastReport.Length==0,"New encounter clears the crew assignment and reports");

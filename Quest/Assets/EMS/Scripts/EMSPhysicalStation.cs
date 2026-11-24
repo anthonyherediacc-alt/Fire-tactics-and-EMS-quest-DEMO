@@ -31,6 +31,7 @@ namespace EMS.Training
         readonly Dictionary<EMSPhysicalTool,float> cuePulse=new Dictionary<EMSPhysicalTool,float>();
         Vector3 woundOffset;
         Quaternion woundRotation;
+        float lastChestContact=-100;
         public bool Available=>Owner&&Owner.Calibrated&&!Owner.Placement.Editing&&!Owner.StationInputBlocked&&!Owner.QuestTools.ReviewOpen;
         public bool Active=>Available&&Owner.Case.Running;
         public bool AnyHeld=>Tools.Any(t=>t&&t.Held);
@@ -454,7 +455,11 @@ namespace EMS.Training
                     var d=chest?i.transform.position-chest.transform.position:Vector3.one*100;
                     bool contact=chest&&Mathf.Abs(Vector3.Dot(d,Owner.patient.up))<.055f&&Vector3.ProjectOnPlane(d,Owner.patient.up).magnitude<.13f&&Vector3.Dot(i.transform.up,Owner.patient.up)>.55f;
                     bool assist=i.Assisted&&chest&&Vector3.Distance(Owner.viewCamera.transform.position,chest.transform.position)<2.5f;
-                    if((contact||assist)&&(!tether||tether.ReachesHead(true))){heard=true;i.Site=chest;listening=i;Owner.QuestTools.SetPhysicalListening(true);i.Progress+=dt;if(i.Progress>=3&&Owner.Case.Elapsed-i.LastReading>=5)Read(i);Hint=assist?"Reach-assisted heart / breath cues · simulated":"Chest contact · listening to heart / breath cues";}else i.Progress=0;
+                    if((contact||assist)&&(!tether||tether.ReachesHead(true))){
+                        heard=true;i.Site=chest;listening=i;lastChestContact=Owner.Case.Elapsed;Owner.QuestTools.SetPhysicalListening(true);i.Progress+=dt;
+                        if(i.Progress>=3&&Owner.Case.Elapsed-i.LastReading>=5)Read(i);
+                        Hint=assist?"Reach-assisted heart / breath cues · simulated":"Chest contact · listening to heart / breath cues";
+                    }else if(Owner.Case.Elapsed<lastChestContact||Owner.Case.Elapsed-lastChestContact>.28f)i.Progress=0;
                 }
                 else if(i.Kind==EMSProp.Penlight)
                 {
