@@ -1,0 +1,42 @@
+{
+  "version": "0.14.0",
+  "apk": "EMS-Quest-Preview-v0.14.0.apk",
+  "bytes": 137501863,
+  "apk_sha256": "f7abfba434ea4bc163ca35c4cf0a3bbc163d3f9ca63497ecd69046d9db7e0ff1",
+  "play_mode_passes": 278,
+  "play_mode_failures": 0,
+  "packed_patient_assets": [
+    "Assets/EMS/Art/FracturePatient/Animations/InstructorImprovement.anim",
+    "Assets/EMS/Art/FracturePatient/Animations/LessResponsive.anim",
+    "Assets/EMS/Art/FracturePatient/Animations/ResponsiveDistressed.anim",
+    "Assets/EMS/Art/FracturePatient/Patient.fbx",
+    "Assets/EMS/Art/FracturePatient/Textures/Blue cotton shirt.png",
+    "Assets/EMS/Art/FracturePatient/Textures/Floor spill.png",
+    "Assets/EMS/Art/FracturePatient/Textures/Injured denim.png",
+    "Assets/EMS/Art/FracturePatient/Textures/Irregular blood film.png",
+    "Assets/EMS/Scenes/EMS_Quest_Training.unity",
+    "Assets/EMS/Shaders/PatientBloodFilm.shader",
+    "Assets/EMS/Shaders/PatientCotton.shader"
+  ],
+  "audio_clips": 61,
+  "embedded_attribution": [
+    "assets/PatientCredits/LICENSE.txt",
+    "assets/PatientCredits/SOURCE.md",
+    "assets/PatientCredits/anatomy-reference-manifest.json"
+  ],
+  "headset_test": "Unity Play Mode with simulated controller and optical input. Headset comfort, microphone recognition availability and facilitator review remain unverified.",
+  "equipment_prefabs": [
+    "Assets/EMS/Resources/Equipment/BlenderBPMonitor.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderDressing.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderFoldedBlanket.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderOxygenMask.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderPenlight.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderPulseOximeter.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderStethoscopeChestpiece.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderStethoscopeHeadset.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderTourniquet.prefab",
+    "Assets/EMS/Resources/Equipment/BlenderTransportRadio.prefab",
+    "Assets/EMS/Resources/Equipment/StethoscopeChestpiece.prefab",
+    "Assets/EMS/Resources/Equipment/StethoscopeHeadset.prefab"
+  ]
+}

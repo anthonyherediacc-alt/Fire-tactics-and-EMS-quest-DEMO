@@ -15,3 +15,5 @@ The responsive fracture patient guards his injured left leg. About ten seconds i
 Open Team in the floating equipment menu to delegate a pulse check, respiration count or gauze handoff to the kneeling partner. Each task requires a trainee order. The partner reports findings and the trainee handles treatment. Speak order uses a local speech recognition provider when the headset offers one and asks you to confirm the interpretation. Menu orders are available on every headset. No API key is required.
 
 For Play Mode regression checks, open the Quest training scene, enter Play, and run Tools/Verification/Run-PlayModeChecks.ps1 with the Unity CLI on PATH. Results are in Temp/EMSVerification.
+
+The [Dock 3 instructor scenario](Docs/Dock-3-scenario.md) connects the warehouse fire exercise to the trauma handoff. The [0.14.0 release notes](Docs/Release-0.14.0.md) summarize the playable features and verification.
