@@ -1,0 +1,128 @@
+[
+  {
+    "file": "middleage_lightskinned_male_diffuse.png",
+    "archive_path": "skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+    "sha256": "3f94f3f6a5cab92dedf5cce392a87332312fc435f1cb44c6e7b897daef9a5fbb",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "shoes01_diffuse.png",
+    "archive_path": "clothes/shoes01/shoes01_diffuse.png",
+    "sha256": "50c9a406a7f1cb6aa7b42912348e78f09d0252aa3963c8229cf18dfe8353cdbf",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "shoes01_normal.png",
+    "archive_path": "clothes/shoes01/shoes01_normal.png",
+    "sha256": "a9bfd7223e98b8f93100e89596135e3a94e6044f9db11b4d23cec625c37a4599",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "shoes03_diffuse.png",
+    "archive_path": "clothes/shoes03/shoes03_diffuse.png",
+    "sha256": "fe8216fbd0c34ecd3ac0e1a01970a4ccf844417be5fd1d72c527c9209256db93",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "shoes02_diffuse.png",
+    "archive_path": "clothes/shoes02/shoes02_diffuse.png",
+    "sha256": "efef94ea34b0e0c2283095cb47a9e0389b55449c61a4f4972d0ad4d2bf06b4f0",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "male_casualsuit01_diffuse.png",
+    "archive_path": "clothes/male_casualsuit01/male_casualsuit01_diffuse.png",
+    "sha256": "3fd0bba5dcbdea0ac427f644a6c7c298938f7369b8f96626621ce1e88989394e",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "male_casualsuit01_normal.png",
+    "archive_path": "clothes/male_casualsuit01/male_casualsuit01_normal.png",
+    "sha256": "ff029fc5a3350ebc72813cdf050afcffd23064c7701d99e664572713cfa98a5f",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "male_casualsuit01_ao.png",
+    "archive_path": "clothes/male_casualsuit01/male_casualsuit01_ao.png",
+    "sha256": "9402d75d71318ef3ad90ee59f8b8688effefd13b3ec56423330e005bed5cd6c0",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "teeth.png",
+    "archive_path": "teeth/teeth_shape02/teeth.png",
+    "sha256": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "teeth.png",
+    "archive_path": "teeth/teeth_shape01/teeth.png",
+    "sha256": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "teeth.png",
+    "archive_path": "teeth/teeth_base/teeth.png",
+    "sha256": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "teeth.png",
+    "archive_path": "teeth/teeth_shape05/teeth.png",
+    "sha256": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "teeth.png",
+    "archive_path": "teeth/teeth_shape03/teeth.png",
+    "sha256": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "teeth.png",
+    "archive_path": "teeth/teeth_shape04/teeth.png",
+    "sha256": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "short01_diffuse.png",
+    "archive_path": "hair/short01/short01_diffuse.png",
+    "sha256": "f34a0957184e3d1e911ed59245f874f8d4843f61ee44ff49f43edb4be0196949",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "tongue01_diffuse.png",
+    "archive_path": "tongue/tongue01/tongue01_diffuse.png",
+    "sha256": "3150be398e48e8ba1feac164c3143c16c0b2e959d9ffb6155f0171f59cfb4ea9",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "eyebrow001.png",
+    "archive_path": "eyebrows/eyebrow001/eyebrow001.png",
+    "sha256": "9940f7d0b1b223709a19b05156ba6f6e9e4dbdbced02d7574f4d51d72c58967b",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  },
+  {
+    "file": "brown_eye.png",
+    "archive_path": "eyes/materials/brown_eye.png",
+    "sha256": "4659691c7295ad6206c78b003e5fd0e5f91dcd53032fa914a229bb48cabe424b",
+    "license": "CC0",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+  }
+]

@@ -1,0 +1,25 @@
+EMS QUEST PREVIEW — ASSET SOURCES
+
+Warehouse: Abandoned Warehouse - Interior Scene by Aurélien Martel.
+https://sketchfab.com/3d-models/abandoned-warehouse-interior-scene-1d5285f2e0fd4211a27c8042496d5959
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Team supplied source GLB. Adaptations: mesh reduction, textures resized, lights removed, floor origin corrected, Unity materials/colliders.
+
+Ambulance: supplied by project team from C:/Users/Antho/Downloads/Assets/Blender Models + All Textures/Assets VR Fire/Ambulance.fbx, with Ambulance_D.png. Original author/license not independently verified.
+
+Controller hands: OVRHand_L/R meshes from Meta XR Interaction SDK 207.0.1. Meta SDK license. Simple controller pose adapter by project. Existing Touch Plus controller help also uses Meta assets.
+
+Equipment: original project geometry, conforming cuff mesh based on supplied patient clothing. Shortened interactions are ungraded game affordances.
+
+Clinical reference: AEMS Central Arizona Regional EMS Guidelines 2026, pp.60 and 67. https://aems.org/red-book
+Scottsdale Fire Department intended audience; exact adopted orders and clinical review unverified.
+
+Existing patient, animation and recorded audio credits remain in the project source and Obsidian vault.
+
+Stethoscope active model: original Blender reference modeling for this project from owner-supplied Meshy_AI_stethoscope_neutral_rigging_pose (1).png. No paid generation. Runtime changes: separate chestpiece/headset, corrected surface normals, approximate 51 mm chestpiece diameter, head-worn fitting, flexible runtime tube. Source image upstream license unverified; no source pixels embedded in player model. Full source/provenance: Art/ReferenceEquipment/SOURCE.md and the Obsidian stethoscope asset note.
+
+Fallback stethoscope parts: Innerscene, CC0 1.0. https://www.innerscene.com/tools/library/3d-parts/stethoscope-21499b18 ; https://creativecommons.org/publicdomain/zero/1.0/ . Adapted into separate chestpiece/headset with fitted geometry, texture resizing and Unity material conversion.
+
+Oxygen mask, windlass tourniquet and folded blanket: original unbranded Blender geometry authored for this project, no paid generation. Mask and tourniquet structural references: https://www.intersurgical.com/products/oxygen-and-aerosol-therapy/high-concentration-oxygen-masks and https://www.narescue.com/all-products/combat-application-tourniquet-c-a-t-tb.html . Public product photographs inspected at Henry Schein and One Shear; photographs, logos and product claims are not embedded. Blanket is a generic authored cloth design. Runtime facial fitting, skinned thigh wrap and deployed blanket are project code based on the supplied patient. Full reference links, editable source and limitations: Art/TreatmentEquipment/SOURCE.md and the Obsidian treatment-tools note.
+
+Diagnostic and utility tools: original unbranded Blender pulse oximeter, penlight, automatic BP monitor, layered gauze dressing and transport radio. Structural reference photos: American Diagnostic Corporation Diagnostix 2100, Adlite Pro 355 and ADView 2 (https://www.adctoday.com/products/2100 ; https://www.adctoday.com/products/355 ; https://www.adctoday.com/products/adview2), Motorola Solutions APX 6000 (https://www.motorolasolutions.com/en_xu/products/project-25-systems/project-25-radios/discontinued/apx-6000.html). Photographs and logos are not embedded; dimensions, hidden surfaces and colors are authored approximations. Original procedural cloth texture. Independent clip lid/readout, flexible cuff hose and model-based collision proxies are project code. Full URLs, source hashes, editable Blender file and limitations: Art/DiagnosticEquipment/SOURCE.md and the Obsidian diagnostic-tools note. No paid generation service or third-party mesh used in this set.

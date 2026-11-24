@@ -1,0 +1,1344 @@
+[
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_01.wav",
+    "group": "Dispatch",
+    "original_sha256": "d2f13d9dd4d6a8632876a7eee1aa5ab5a485acafbcd47a5db4485cbe01674070",
+    "processed_sha256": "612ec7219b2c3095b424ebd85e62d5f3f374991f74fb8c31c0d60fb154361f21",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.24,
+      "input_tp": -2.9,
+      "input_lra": 8.6,
+      "input_thresh": -32.49,
+      "target_offset": -1.15
+    },
+    "after": {
+      "input_i": -19.84,
+      "input_tp": -3.2,
+      "input_lra": 6.1,
+      "input_thresh": -32.09,
+      "target_offset": -0.77
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_02.wav",
+    "group": "Dispatch",
+    "original_sha256": "cbeb98936136e710527c04dfe2196fa1bb4436fd58a044257903203be3102552",
+    "processed_sha256": "b96015f06cbc57ac2edae6cf8bdb10ffcc6dcf565c85de1221810c0c5be2d6c6",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -23.41,
+      "input_tp": -3.01,
+      "input_lra": 12.5,
+      "input_thresh": -34.5,
+      "target_offset": -0.33
+    },
+    "after": {
+      "input_i": -20.43,
+      "input_tp": -3.2,
+      "input_lra": 8.3,
+      "input_thresh": -31.63,
+      "target_offset": 0.08
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_03.wav",
+    "group": "Dispatch",
+    "original_sha256": "4b15b931db6a611540a5c7873c53737f81aa88dbff1bfe5c1219c9d8d99d1ffd",
+    "processed_sha256": "f942af460ceacfd354e66db63c2f52415246cb459ac10d7991133057cdce9295",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -19.83,
+      "input_tp": -2.85,
+      "input_lra": 7.6,
+      "input_thresh": -31.02,
+      "target_offset": -0.78
+    },
+    "after": {
+      "input_i": -19.98,
+      "input_tp": -4.38,
+      "input_lra": 4.8,
+      "input_thresh": -30.83,
+      "target_offset": -0.46
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_04.wav",
+    "group": "Dispatch",
+    "original_sha256": "5f5e0807171c77293bc46c97dc8aa6e690bcebf7c60f72de56d0de073396d4de",
+    "processed_sha256": "f742b5d63fb63eb71bb2d6e9117c5067cfeb208e318fcdc828259b465182ec85",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -21.05,
+      "input_tp": -3.07,
+      "input_lra": 7.4,
+      "input_thresh": -32.4,
+      "target_offset": -0.34
+    },
+    "after": {
+      "input_i": -20.04,
+      "input_tp": -3.22,
+      "input_lra": 6.8,
+      "input_thresh": -31.38,
+      "target_offset": 0.52
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_05.wav",
+    "group": "Dispatch",
+    "original_sha256": "0d8d353e12e42e5d15cdfdee56edb154a394a2f4809978cf91bfd2d1f5f90f0e",
+    "processed_sha256": "55ab68dd0086686b811220145bbd5c044f9f20b722d6c232ea4fa65fca96a61c",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.68,
+      "input_tp": -3.01,
+      "input_lra": 11.4,
+      "input_thresh": -34.12,
+      "target_offset": -0.16
+    },
+    "after": {
+      "input_i": -20.16,
+      "input_tp": -3.2,
+      "input_lra": 7.1,
+      "input_thresh": -34.45,
+      "target_offset": 0.18
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_06.wav",
+    "group": "Dispatch",
+    "original_sha256": "35855ac2b231fa6cdeb5f82c4fa12f330eac10217bdd77ee26bc6cd451c14ac0",
+    "processed_sha256": "e99f62ca6c5e02c2ff1db94d97c9e96e1217627d50cb5d529de8b0d897c4d681",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -19.4,
+      "input_tp": -3.04,
+      "input_lra": 6.7,
+      "input_thresh": -31.96,
+      "target_offset": -0.89
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -3.64,
+      "input_lra": 6.7,
+      "input_thresh": -32.56,
+      "target_offset": -0.89
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_07.wav",
+    "group": "Dispatch",
+    "original_sha256": "d6a75f5ef712bea60a8035a15aefa01ae28500572e8aac6f695af9e08423ac45",
+    "processed_sha256": "c761dc19e69c4f9a81593e59f4f2fda4b0adc33b8d37aea0bd4ecad902b1f4ff",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -21.67,
+      "input_tp": -2.94,
+      "input_lra": 5.5,
+      "input_thresh": -33.66,
+      "target_offset": 0.0
+    },
+    "after": {
+      "input_i": -20.42,
+      "input_tp": -3.2,
+      "input_lra": 5.7,
+      "input_thresh": -32.55,
+      "target_offset": 0.28
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_08.wav",
+    "group": "Dispatch",
+    "original_sha256": "b1f9f2a7c2b9d3c23405969d34fa25920e55be9be53733e296ff6cd6d17b442d",
+    "processed_sha256": "c97e5f25f383aab6caeafe841c4bd79fc1dda9d695adf9389a56ba7b858c3c46",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -28.36,
+      "input_tp": -3.03,
+      "input_lra": 3.9,
+      "input_thresh": -39.39,
+      "target_offset": 4.77
+    },
+    "after": {
+      "input_i": -20.37,
+      "input_tp": -3.2,
+      "input_lra": 3.2,
+      "input_thresh": -35.34,
+      "target_offset": -0.34
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_09.wav",
+    "group": "Dispatch",
+    "original_sha256": "5f8c98d497b56f3d77543743e7d82aa734818769a298ab77bb3da0cc42e0ae3e",
+    "processed_sha256": "3b6766c9308181465db283de430edb5e4c337050d3910bca8fb2a1f451978c38",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -24.7,
+      "input_tp": -3.05,
+      "input_lra": 11.0,
+      "input_thresh": -35.51,
+      "target_offset": 3.65
+    },
+    "after": {
+      "input_i": -20.52,
+      "input_tp": -3.18,
+      "input_lra": 12.0,
+      "input_thresh": -31.39,
+      "target_offset": -0.08
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_10.wav",
+    "group": "Dispatch",
+    "original_sha256": "622bd52237ac0bd7db11db2063c6485352d171d81dc6a17714d46d5e69dcb588",
+    "processed_sha256": "5d3e86ee3b39315e5d522ce6807fae95f3e46e9cb78c3e4b6d922dd796767b80",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -27.73,
+      "input_tp": -3.05,
+      "input_lra": 7.2,
+      "input_thresh": -38.16,
+      "target_offset": 2.25
+    },
+    "after": {
+      "input_i": -20.42,
+      "input_tp": -3.17,
+      "input_lra": 6.4,
+      "input_thresh": -34.18,
+      "target_offset": 0.71
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_11.wav",
+    "group": "Dispatch",
+    "original_sha256": "99d270658f0f1519e8eafe74efa89acfce1ea894f8914abc561a565e5f6cf007",
+    "processed_sha256": "8b4a7d38f3e9c8b1fed50d602e9cd362680ec83ca83ebc56a8a13cd81f7da642",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.98,
+      "input_tp": -3.1,
+      "input_lra": 7.4,
+      "input_thresh": -32.66,
+      "target_offset": -0.56
+    },
+    "after": {
+      "input_i": -19.98,
+      "input_tp": -3.2,
+      "input_lra": 7.6,
+      "input_thresh": -32.11,
+      "target_offset": 0.05
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_12.wav",
+    "group": "Dispatch",
+    "original_sha256": "46a8da076fecbe51dc4168786c31f8340a7446e26f669c3bb704e0a168e0fd37",
+    "processed_sha256": "d75757fd1a1a7c4e4927130ed167cdde623940aee6887b7fce3613cd3bb33898",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -17.91,
+      "input_tp": -3.03,
+      "input_lra": 10.7,
+      "input_thresh": -29.19,
+      "target_offset": 3.4
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -5.12,
+      "input_lra": 10.7,
+      "input_thresh": -31.29,
+      "target_offset": 3.39
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_13.wav",
+    "group": "Dispatch",
+    "original_sha256": "0277e6a5cb137d95abf3f5ad23526c2000f6cb61b701fa575e1dd40b218a5519",
+    "processed_sha256": "167557256a2a18b630e5d90c7b979f10acded78b56a39eeb2c20119c58b8a384",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -18.32,
+      "input_tp": -2.97,
+      "input_lra": 5.8,
+      "input_thresh": -37.63,
+      "target_offset": 0.43
+    },
+    "after": {
+      "input_i": -19.99,
+      "input_tp": -4.65,
+      "input_lra": 5.7,
+      "input_thresh": -39.29,
+      "target_offset": 0.43
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_14.wav",
+    "group": "Dispatch",
+    "original_sha256": "ed58f40ccc20a41f35ad68ac00ab303fe6b66f92bbfab433c98deff10f345585",
+    "processed_sha256": "7be0288400f63eb335b81d59ba7c14d17998648b8ed1da74715eaa81a05bc08e",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -15.56,
+      "input_tp": -2.84,
+      "input_lra": 11.1,
+      "input_thresh": -27.6,
+      "target_offset": -0.79
+    },
+    "after": {
+      "input_i": -20.02,
+      "input_tp": -4.65,
+      "input_lra": 9.7,
+      "input_thresh": -32.39,
+      "target_offset": -0.84
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_15.wav",
+    "group": "Dispatch",
+    "original_sha256": "28c9ce0272561527842f6b494066dad75d1d805c450a7a21649c06bc557b6141",
+    "processed_sha256": "b776e97dc79f29513640851796fae083df33c3301f93e0073fb1027af191cfd8",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -21.48,
+      "input_tp": -2.93,
+      "input_lra": 6.0,
+      "input_thresh": -32.08,
+      "target_offset": 0.59
+    },
+    "after": {
+      "input_i": -20.25,
+      "input_tp": -3.2,
+      "input_lra": 5.1,
+      "input_thresh": -30.82,
+      "target_offset": 0.21
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_16.wav",
+    "group": "Dispatch",
+    "original_sha256": "6b4bd9a0fd4841a2fe7c65144817f9a3cdd2d3977010e06e9543bb0eb0666b36",
+    "processed_sha256": "1eed5a8ac1294d4c192e6ee019f2bca67f01a715787a3613b3bbdf60259342a3",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.7,
+      "input_tp": -2.99,
+      "input_lra": 5.3,
+      "input_thresh": -32.65,
+      "target_offset": 0.21
+    },
+    "after": {
+      "input_i": -19.66,
+      "input_tp": -3.18,
+      "input_lra": 5.6,
+      "input_thresh": -31.6,
+      "target_offset": -0.4
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_17.wav",
+    "group": "Dispatch",
+    "original_sha256": "2ff311dc53571a2f9be81d2abf29e4d7477383cc3b61a39e88405eac3367ce40",
+    "processed_sha256": "bc91fb3e7b7f592998a5b4c51f04867f03c6bad59a76b4824a920b1c740d2b12",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -16.28,
+      "input_tp": -3.04,
+      "input_lra": 9.2,
+      "input_thresh": -28.33,
+      "target_offset": 0.88
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -6.76,
+      "input_lra": 9.2,
+      "input_thresh": -32.05,
+      "target_offset": 0.88
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_320351_18.wav",
+    "group": "Dispatch",
+    "original_sha256": "0d07b430f0aab5f3ca64cfe9b83e75ae821b539725b6f9986bf06577065432ea",
+    "processed_sha256": "8a8f080284188da3adfe8d14ed99c52af8380a165c740ede12fff7737ce59257",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -14.38,
+      "input_tp": -3.09,
+      "input_lra": 10.4,
+      "input_thresh": -26.24,
+      "target_offset": 0.61
+    },
+    "after": {
+      "input_i": -19.99,
+      "input_tp": -8.71,
+      "input_lra": 10.4,
+      "input_thresh": -31.85,
+      "target_offset": 0.63
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_01.wav",
+    "group": "Dispatch",
+    "original_sha256": "4e8525240a156210f2cf8a8bae4531b00e829955cd4a8e2ee5f33f6c928ab5cd",
+    "processed_sha256": "285474e9829742c06c5a53ee68a2dcc07efce34db6234a04ddd2248daae16c34",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -15.44,
+      "input_tp": -3.1,
+      "input_lra": 5.1,
+      "input_thresh": -26.11,
+      "target_offset": -0.13
+    },
+    "after": {
+      "input_i": -19.99,
+      "input_tp": -7.66,
+      "input_lra": 5.1,
+      "input_thresh": -30.67,
+      "target_offset": -0.13
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_02.wav",
+    "group": "Dispatch",
+    "original_sha256": "20bc18fda55838d13ce54249083e377b25f4f457d42c0875b975c795ed159ace",
+    "processed_sha256": "b6887df74dd1c11db7ea53b6c9bbb3d3f63f4e5a2d004c7beca12849d9fa8eb9",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -16.32,
+      "input_tp": -3.04,
+      "input_lra": 2.5,
+      "input_thresh": -30.1,
+      "target_offset": 0.1
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -6.72,
+      "input_lra": 2.5,
+      "input_thresh": -33.77,
+      "target_offset": 0.11
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_03.wav",
+    "group": "Dispatch",
+    "original_sha256": "92aed964fc0f0249e82e1b87e2d1028f9fb569fd9c98f0ab53e29c2d73fef7f3",
+    "processed_sha256": "078375fb1d017266cf412a7119d1c04349442bdedb1eeca49fba0afde7c511f6",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -19.72,
+      "input_tp": -3.08,
+      "input_lra": 7.6,
+      "input_thresh": -34.02,
+      "target_offset": -0.63
+    },
+    "after": {
+      "input_i": -20.01,
+      "input_tp": -3.36,
+      "input_lra": 7.6,
+      "input_thresh": -34.31,
+      "target_offset": -0.63
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_04.wav",
+    "group": "Dispatch",
+    "original_sha256": "ce9dcc1360ae5fa5d93332918e9a45dc5a7d37142710a2aed2c3c3dc453356e9",
+    "processed_sha256": "c54c3b72717b9c9c2eb66cc4a177fa7ffae691d92c4437a7d39e20d06ed72c27",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -17.16,
+      "input_tp": -3.09,
+      "input_lra": 6.7,
+      "input_thresh": -31.23,
+      "target_offset": -1.38
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -5.93,
+      "input_lra": 6.7,
+      "input_thresh": -34.07,
+      "target_offset": -1.38
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_05.wav",
+    "group": "Dispatch",
+    "original_sha256": "05c0a2cea2fac7877c2d4de9c55a700816064d552a9c3e77b7e549de538b96b7",
+    "processed_sha256": "a14bf0c8c06fd30b0d0578e8e0e7e3043ade701d8246f633c4381b7101a1dda6",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -17.43,
+      "input_tp": -3.07,
+      "input_lra": 12.7,
+      "input_thresh": -29.7,
+      "target_offset": 0.07
+    },
+    "after": {
+      "input_i": -20.26,
+      "input_tp": -5.89,
+      "input_lra": 11.9,
+      "input_thresh": -32.52,
+      "target_offset": 0.21
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_06.wav",
+    "group": "Dispatch",
+    "original_sha256": "125bf1404ca6454f3c7d260b61a74edc9a94e4610aa14a07f4b98dcb9a70228b",
+    "processed_sha256": "f6a2b7488705afabed43498df7ab1dd6655cf2db8b0e4ee7c7f8194ec4faf40d",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -14.4,
+      "input_tp": -3.07,
+      "input_lra": 5.0,
+      "input_thresh": -26.21,
+      "target_offset": 0.44
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -8.67,
+      "input_lra": 5.0,
+      "input_thresh": -31.81,
+      "target_offset": 0.44
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_07.wav",
+    "group": "Dispatch",
+    "original_sha256": "3963aaebf713c373ecd244ffc42f2c1067e8d60e45524b1de2e95373175cf208",
+    "processed_sha256": "3948e31b439815fe407c6e0f52638c3646aeeab6f154b0f04e9f8a2bd6d00153",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -16.49,
+      "input_tp": -3.09,
+      "input_lra": 6.3,
+      "input_thresh": -28.3,
+      "target_offset": 0.16
+    },
+    "after": {
+      "input_i": -20.01,
+      "input_tp": -6.6,
+      "input_lra": 6.2,
+      "input_thresh": -31.82,
+      "target_offset": 0.16
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_08.wav",
+    "group": "Dispatch",
+    "original_sha256": "5fcf0301b07317898e32247507bcfc72ba743cc11915b23e0e8cc6787e0246e8",
+    "processed_sha256": "3470166465d4b4640ff322948691e8cdb0d6cfecb1dce695d14c6158128b3413",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -12.17,
+      "input_tp": -3.1,
+      "input_lra": 10.6,
+      "input_thresh": -24.67,
+      "target_offset": -0.47
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -10.93,
+      "input_lra": 10.6,
+      "input_thresh": -32.5,
+      "target_offset": -0.47
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_09.wav",
+    "group": "Dispatch",
+    "original_sha256": "45a3a272d4b74e24c3f36e24f348a2b2291bda475f92a8f4603704993d1556ce",
+    "processed_sha256": "166e427ace9ddc388e0ca9e66df45481f010fbc1969267326d5499e2dde29494",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -15.42,
+      "input_tp": -3.01,
+      "input_lra": 6.1,
+      "input_thresh": -29.41,
+      "target_offset": -0.56
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -7.59,
+      "input_lra": 6.2,
+      "input_thresh": -33.99,
+      "target_offset": -0.57
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_10.wav",
+    "group": "Dispatch",
+    "original_sha256": "c61921c913cce555cbade8d543897c9fe63a832f106ec155e7cc9ac05a6fc57d",
+    "processed_sha256": "aec4f94766f189aff274691781b049413835118336be985cc87833341957e99f",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -17.42,
+      "input_tp": -3.07,
+      "input_lra": 8.7,
+      "input_thresh": -31.62,
+      "target_offset": -1.9
+    },
+    "after": {
+      "input_i": -20.02,
+      "input_tp": -5.65,
+      "input_lra": 8.7,
+      "input_thresh": -34.22,
+      "target_offset": -1.9
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_11.wav",
+    "group": "Dispatch",
+    "original_sha256": "63b2dfcd9f810a4b0b2ceedf138320763a42510f72f91feacdd748f9d0e59632",
+    "processed_sha256": "2992f47d3e3e216946a5a3b054056929817c8d6307fcf8f1c22b7cd40434d393",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -14.76,
+      "input_tp": -3.08,
+      "input_lra": 8.2,
+      "input_thresh": -27.86,
+      "target_offset": -0.28
+    },
+    "after": {
+      "input_i": -19.98,
+      "input_tp": -8.32,
+      "input_lra": 8.3,
+      "input_thresh": -33.08,
+      "target_offset": -0.27
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_12.wav",
+    "group": "Dispatch",
+    "original_sha256": "0e427f68c5661e90ad8b4a5ab47707b440ae28d0d1bf064e0f7d232f654b1889",
+    "processed_sha256": "9edc42b6cd1afd48f29d155387f1efe695b41f0086a1e1b54d4a81debb356043",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -16.81,
+      "input_tp": -3.08,
+      "input_lra": 7.5,
+      "input_thresh": -28.56,
+      "target_offset": -0.82
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -6.27,
+      "input_lra": 7.5,
+      "input_thresh": -31.75,
+      "target_offset": -0.82
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_13.wav",
+    "group": "Dispatch",
+    "original_sha256": "5a3cd8c2b9a07b855a80013bf6ded9901380ce75af33f4e3b2cbc645882c364c",
+    "processed_sha256": "6cdd226c7a5e47de0242320f6b50d3b58831453d5bb79d214fa21bd32621f72f",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -15.27,
+      "input_tp": -3.1,
+      "input_lra": 4.4,
+      "input_thresh": -27.87,
+      "target_offset": -0.46
+    },
+    "after": {
+      "input_i": -20.01,
+      "input_tp": -7.83,
+      "input_lra": 4.4,
+      "input_thresh": -32.61,
+      "target_offset": -0.46
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_14.wav",
+    "group": "Dispatch",
+    "original_sha256": "f41f42d1eaa21b16804b0f24862f62231c7f9aac16c4e7cb8eb506bf3dd9d514",
+    "processed_sha256": "d2e3dda679a6a35e9203fc409d81b37317b65af807763e4b87119cba0ea72c8f",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -19.74,
+      "input_tp": -3.08,
+      "input_lra": 5.8,
+      "input_thresh": -36.45,
+      "target_offset": -0.21
+    },
+    "after": {
+      "input_i": -19.98,
+      "input_tp": -3.34,
+      "input_lra": 5.8,
+      "input_thresh": -36.69,
+      "target_offset": -0.21
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_15.wav",
+    "group": "Dispatch",
+    "original_sha256": "350f8d4f3e1f2051c3bf77bbd1067e60c8359d232726d01764e120f0e3763a77",
+    "processed_sha256": "722f4b32cdbfbd188ca0bb4075f60a29a71fc6b0281128a221d45ce8624e8472",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -19.05,
+      "input_tp": -3.06,
+      "input_lra": 14.1,
+      "input_thresh": -32.68,
+      "target_offset": -0.82
+    },
+    "after": {
+      "input_i": -20.08,
+      "input_tp": -4.36,
+      "input_lra": 9.3,
+      "input_thresh": -33.71,
+      "target_offset": -0.96
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_16.wav",
+    "group": "Dispatch",
+    "original_sha256": "aa715fc004e260864d5e77184a498b2b50b66ad7a5b6bb76a140360099ae6001",
+    "processed_sha256": "4b52ccb33ebf86a304a39e4860d8146910563e1cc34b406ff58cb2489ba5b0f2",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -8.19,
+      "input_tp": -3.09,
+      "input_lra": 2.3,
+      "input_thresh": -21.77,
+      "target_offset": 0.16
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -14.9,
+      "input_lra": 2.3,
+      "input_thresh": -33.58,
+      "target_offset": 0.16
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_17.wav",
+    "group": "Dispatch",
+    "original_sha256": "bd7bcd9af6b9ca22d13a1438be466cb15db2d365bd6c971efbd549cf039f0c62",
+    "processed_sha256": "27dcd5b9d90265d508c4a5e7327df43bf1491c553279ac2adc6c3f2d83c16c2e",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -15.68,
+      "input_tp": -2.77,
+      "input_lra": 2.3,
+      "input_thresh": -26.62,
+      "target_offset": 0.23
+    },
+    "after": {
+      "input_i": -20.08,
+      "input_tp": -7.09,
+      "input_lra": 2.4,
+      "input_thresh": -30.95,
+      "target_offset": 0.23
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/Dispatch/HumanRadio_384705_18.wav",
+    "group": "Dispatch",
+    "original_sha256": "b28fea65392b12621ec53992a7860198167bb2277afa839a91ff1280b1a0899d",
+    "processed_sha256": "ab442e5c8380f199e794594d1d6a37b06dd784ade28e9d05487c74a95eb1c4b6",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -14.13,
+      "input_tp": -3.03,
+      "input_lra": 11.7,
+      "input_thresh": -28.27,
+      "target_offset": 0.35
+    },
+    "after": {
+      "input_i": -20.09,
+      "input_tp": -8.32,
+      "input_lra": 12.7,
+      "input_thresh": -34.16,
+      "target_offset": -0.26
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Incident/SirenWail.wav",
+    "group": "Sirens",
+    "original_sha256": "968954f0f0b5fe8c77f7fd671c913484d7496249928214cf0544b63da42c36e1",
+    "processed_sha256": "74f3e56fc43a34f2ace6e335e17a3281da7bb89e108bafa4501b3337e606b3c1",
+    "target_lufs": -22,
+    "before": {
+      "input_i": -4.27,
+      "input_tp": -2.85,
+      "input_lra": 0.3,
+      "input_thresh": -14.27,
+      "target_offset": 0.02
+    },
+    "after": {
+      "input_i": -22.01,
+      "input_tp": -20.58,
+      "input_lra": 0.3,
+      "input_thresh": -32.01,
+      "target_offset": 0.01
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Incident/SirenYelp.wav",
+    "group": "Sirens",
+    "original_sha256": "a095f3a80d961c5067fbe4ffafa8ce90ec661c89d767de1647f7b04dea0454c9",
+    "processed_sha256": "8e5cc1eaeabd6a7eb740c12b38bc5b6a3855f0e91a311da0a7a8ca8ba5a2157d",
+    "target_lufs": -22,
+    "before": {
+      "input_i": -4.31,
+      "input_tp": -2.85,
+      "input_lra": 0.1,
+      "input_thresh": -14.31,
+      "target_offset": -0.01
+    },
+    "after": {
+      "input_i": -22.0,
+      "input_tp": -20.54,
+      "input_lra": 0.1,
+      "input_thresh": -32.0,
+      "target_offset": -0.01
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hello_01.wav",
+    "group": "Patient",
+    "original_sha256": "13456d4c2b60b42973d52dbba7dd8c93551d5e4c136d429120cbac9b9529124f",
+    "processed_sha256": "02e7defdba2e8489b740529df9ff935690799f5e57a100e55beee8ee71fd76b5",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -16.1,
+      "input_tp": -2.85,
+      "input_lra": 0.0,
+      "input_thresh": -26.1,
+      "target_offset": -0.0
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -6.75,
+      "input_lra": 0.0,
+      "input_thresh": -30.0,
+      "target_offset": -0.0
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hello_02.wav",
+    "group": "Patient",
+    "original_sha256": "1684a69eb4de4051118976fe77d348bdcfbcfbe8935e3549856444b8c6601f9b",
+    "processed_sha256": "fdf830a2af359601e8bca44fd6d2607df5cb408ac861cf6ae29439066fb9a368",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -19.16,
+      "input_tp": -2.67,
+      "input_lra": 0.0,
+      "input_thresh": -29.16,
+      "target_offset": -0.04
+    },
+    "after": {
+      "input_i": -19.96,
+      "input_tp": -3.5,
+      "input_lra": 0.0,
+      "input_thresh": -29.96,
+      "target_offset": 0.05
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hello_03.wav",
+    "group": "Patient",
+    "original_sha256": "4d9f59535361173a903c0c7346f360eb52145e4935a0fc3bceeec2ffd6738286",
+    "processed_sha256": "df86940ca48a7de314c966487192b2672bc9092353bfe6d4f050dc485166ebc0",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.25,
+      "input_tp": -2.85,
+      "input_lra": 0.0,
+      "input_thresh": -30.25,
+      "target_offset": 0.37
+    },
+    "after": {
+      "input_i": -20.57,
+      "input_tp": -3.2,
+      "input_lra": 0.0,
+      "input_thresh": -30.57,
+      "target_offset": 0.37
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hello_04.wav",
+    "group": "Patient",
+    "original_sha256": "99cf92420d23f52c682e19c323060287e92b88fb328ab2f5decb19477bc3fbde",
+    "processed_sha256": "ad6bec840eb214c9c532b0a02e9d4814c041fd218d724d75eeda5ff1169e401a",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -16.47,
+      "input_tp": -2.81,
+      "input_lra": 0.0,
+      "input_thresh": -26.47,
+      "target_offset": -0.03
+    },
+    "after": {
+      "input_i": -19.97,
+      "input_tp": -6.34,
+      "input_lra": 0.0,
+      "input_thresh": -29.97,
+      "target_offset": 0.04
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hello_05.wav",
+    "group": "Patient",
+    "original_sha256": "f76d8ddc9d3a44424e8e774ec2c7397558f5be0d3b5fdf4815e9544f9fc6869d",
+    "processed_sha256": "d3b08f83445f89200101bbeeb0a742b8700888083ff37bb3cc0d5cdcb622ad57",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -18.96,
+      "input_tp": -2.58,
+      "input_lra": 0.0,
+      "input_thresh": -28.96,
+      "target_offset": -0.01
+    },
+    "after": {
+      "input_i": -19.99,
+      "input_tp": -3.62,
+      "input_lra": 0.0,
+      "input_thresh": -29.99,
+      "target_offset": 0.02
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hello_06.wav",
+    "group": "Patient",
+    "original_sha256": "d4c4c41999530f39cf1241b0cda32f262c8e40702d9dde9097ea051d44995695",
+    "processed_sha256": "60ff4ff30f9e6a984ad87c2bb620f5461e6b341f5408da5a662e18cf337fe61e",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.89,
+      "input_tp": -2.83,
+      "input_lra": 0.0,
+      "input_thresh": -30.89,
+      "target_offset": 1.06
+    },
+    "after": {
+      "input_i": -20.08,
+      "input_tp": -3.22,
+      "input_lra": 0.0,
+      "input_thresh": -30.08,
+      "target_offset": 0.01
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Patient/Greeting/Hey_01.wav",
+    "group": "Patient",
+    "original_sha256": "98d1bfcbc42472b21038530042337a7db7d1af6983cda4661ef719681f4d93c4",
+    "processed_sha256": "d41f8e9538401ca612b5c95c86f0471ea9000b33bd3d80af137cd9a59211a61c",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -18.45,
+      "input_tp": -2.75,
+      "input_lra": 0.0,
+      "input_thresh": -28.45,
+      "target_offset": 0.05
+    },
+    "after": {
+      "input_i": -20.05,
+      "input_tp": -4.3,
+      "input_lra": 0.0,
+      "input_thresh": -30.05,
+      "target_offset": -0.05
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hey_02.wav",
+    "group": "Patient",
+    "original_sha256": "b50583ee3eb490e406f5182f52507c774f71e90c7f6cd74d15ac7dc429712f87",
+    "processed_sha256": "87a7e0822cb51c7eb5e088c67427f7dce278e64c9f9567de058445a1a1f6b068",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -16.25,
+      "input_tp": -2.79,
+      "input_lra": 0.0,
+      "input_thresh": -26.25,
+      "target_offset": -0.05
+    },
+    "after": {
+      "input_i": -19.95,
+      "input_tp": -6.54,
+      "input_lra": 0.0,
+      "input_thresh": -29.95,
+      "target_offset": 0.05
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hey_03.wav",
+    "group": "Patient",
+    "original_sha256": "5885ea8282a5e275b823d28382c4b8f676a0f483dbc5832a050ee68b04b698b5",
+    "processed_sha256": "ff3354163a54919a7aeca7103e5436975b58d163d1ad6c9d26d927498dc7cf7c",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -17.45,
+      "input_tp": -2.83,
+      "input_lra": 0.0,
+      "input_thresh": -27.45,
+      "target_offset": 0.05
+    },
+    "after": {
+      "input_i": -20.05,
+      "input_tp": -5.38,
+      "input_lra": 0.0,
+      "input_thresh": -30.05,
+      "target_offset": -0.05
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hey_04.wav",
+    "group": "Patient",
+    "original_sha256": "290c441c176fbcc0ad716c1d09e56de960a2ea486d1988d620bc507d067d8474",
+    "processed_sha256": "d96a02383b678561f7f02527231de9ef062ac3d2850f9af864489d752a2597a5",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -19.75,
+      "input_tp": -2.71,
+      "input_lra": 0.0,
+      "input_thresh": -29.75,
+      "target_offset": 0.05
+    },
+    "after": {
+      "input_i": -20.25,
+      "input_tp": -3.2,
+      "input_lra": 0.0,
+      "input_thresh": -30.25,
+      "target_offset": 0.05
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hey_05.wav",
+    "group": "Patient",
+    "original_sha256": "6bd0385de03f7fe5cdd4f98437b7de864b15bbbe2c754b2e90b8fd8d2777709b",
+    "processed_sha256": "ebf7d3c9df7bf1ffe3bc5ecbd02fb8cc246e6a62fa7c90a9086c1caf9488d5fb",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -14.95,
+      "input_tp": -2.82,
+      "input_lra": 0.0,
+      "input_thresh": -24.95,
+      "target_offset": 0.05
+    },
+    "after": {
+      "input_i": -20.05,
+      "input_tp": -7.87,
+      "input_lra": 0.0,
+      "input_thresh": -30.05,
+      "target_offset": -0.05
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Greeting/Hey_06.wav",
+    "group": "Patient",
+    "original_sha256": "5f873fd6ec107be039e79e786919a712160097e54c2b99a72ca6e574b4c369d1",
+    "processed_sha256": "95259dc7a5ce4d02a9bf2bfdc21b805b4b6fa97875964c546ddef0f3f822f5eb",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -16.35,
+      "input_tp": -2.85,
+      "input_lra": 0.0,
+      "input_thresh": -26.35,
+      "target_offset": -0.0
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -6.5,
+      "input_lra": 0.0,
+      "input_thresh": -30.0,
+      "target_offset": -0.0
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/MyLeg.mp3",
+    "group": "Patient",
+    "original_sha256": "23818eceb803d9b899a17e507455036faf465ac4e5e18fe416b9dbdbea88a518",
+    "processed_sha256": "cdae10aaa56d159b7b84153f571046ee691c8abe206356dcf1f1adeaa78603af",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -24.93,
+      "input_tp": -13.56,
+      "input_lra": 0.0,
+      "input_thresh": -34.93,
+      "target_offset": 0.0
+    },
+    "after": {
+      "input_i": -20.26,
+      "input_tp": -8.88,
+      "input_lra": 0.0,
+      "input_thresh": -30.26,
+      "target_offset": -0.02
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Ouch/Ouch_01.wav",
+    "group": "Patient",
+    "original_sha256": "35c18ab23afac9d75baa669f66e8e819f711b40f060060b16a0e32c1fbb7d39e",
+    "processed_sha256": "2dfaeee62269312eb748a1e610540e11b49c2a2e09be6d71cc6dd06c55caf345",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -25.31,
+      "input_tp": -2.85,
+      "input_lra": 0.0,
+      "input_thresh": -35.31,
+      "target_offset": 5.45
+    },
+    "after": {
+      "input_i": -20.14,
+      "input_tp": -3.22,
+      "input_lra": 0.0,
+      "input_thresh": -30.14,
+      "target_offset": -0.02
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Patient/Ouch/Ouch_02.wav",
+    "group": "Patient",
+    "original_sha256": "3ec756cf912532aca0468cfc5a0b4e71359ab73983cbf0e5388bd627d1c5bcbb",
+    "processed_sha256": "2420c31df560918875d8132a0efbab76ebad8721cfa338b800bd202464db93ca",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -17.96,
+      "input_tp": -2.85,
+      "input_lra": 0.0,
+      "input_thresh": -27.96,
+      "target_offset": -0.02
+    },
+    "after": {
+      "input_i": -19.98,
+      "input_tp": -4.89,
+      "input_lra": 0.0,
+      "input_thresh": -29.98,
+      "target_offset": 0.04
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Ouch/Ouch_03.wav",
+    "group": "Patient",
+    "original_sha256": "01889020e5a07d208ddfea29115c14ffd92b3dcefcf4e01eb657bfd6ef2cd471",
+    "processed_sha256": "625951afc78066c1468dab6e4ab4dd2616c6183a1c914c6b691e9762b2ad434a",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -17.74,
+      "input_tp": -2.84,
+      "input_lra": 0.0,
+      "input_thresh": -27.74,
+      "target_offset": 0.03
+    },
+    "after": {
+      "input_i": -20.03,
+      "input_tp": -5.1,
+      "input_lra": 0.0,
+      "input_thresh": -30.03,
+      "target_offset": -0.04
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "Patient/Ouch/Ouch_04.wav",
+    "group": "Patient",
+    "original_sha256": "8237636d285ac303da14076296b644075a71031425fd30fe23a1718f28de9d08",
+    "processed_sha256": "09d174960b7a0277aa9f586a3ee6e6392c4a95f48385ff01548d1b0f9abbb5c5",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.87,
+      "input_tp": -2.85,
+      "input_lra": 0.0,
+      "input_thresh": -30.87,
+      "target_offset": 1.03
+    },
+    "after": {
+      "input_i": -20.06,
+      "input_tp": -3.22,
+      "input_lra": 0.0,
+      "input_thresh": -30.06,
+      "target_offset": 0.01
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Patient/Ouch/Ouch_05.wav",
+    "group": "Patient",
+    "original_sha256": "54c4f4376aa34eb86d96054c8b39429ef42ca4304490c840463a0ac1bbcbc592",
+    "processed_sha256": "cae8c1056d65841a3a03d338e7e182f5a0edefc7207d483be17f8dffd1e32e64",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -23.55,
+      "input_tp": -2.8,
+      "input_lra": 0.0,
+      "input_thresh": -33.55,
+      "target_offset": 3.75
+    },
+    "after": {
+      "input_i": -20.95,
+      "input_tp": -3.22,
+      "input_lra": 0.0,
+      "input_thresh": -30.95,
+      "target_offset": 0.65
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter; measured residual correction and peak limiter; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Patient/Ouch/Ouch_06.wav",
+    "group": "Patient",
+    "original_sha256": "b50c475d79b4dbadaba5ee8e9b11bc921cde59cb96626222a0670256ffc9aabc",
+    "processed_sha256": "c7e4fb3d505a7a078a55650daf06a755adc62fddb381143d92c2d728fdb4df77",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.67,
+      "input_tp": -2.82,
+      "input_lra": 0.0,
+      "input_thresh": -30.67,
+      "target_offset": 0.87
+    },
+    "after": {
+      "input_i": -20.16,
+      "input_tp": -3.22,
+      "input_lra": 0.0,
+      "input_thresh": -30.16,
+      "target_offset": -0.0
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Patient/Ouch/Ouch_07.wav",
+    "group": "Patient",
+    "original_sha256": "46da31d7df8fa69806a5f246540e26be21aa1df65e346f69e040732fdcdb828b",
+    "processed_sha256": "8f6b83c877265f662895ce0d713af93d94ff7c1b66037e06fd499323c7b96b61",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -20.42,
+      "input_tp": -2.64,
+      "input_lra": 0.0,
+      "input_thresh": -30.42,
+      "target_offset": 0.77
+    },
+    "after": {
+      "input_i": -20.05,
+      "input_tp": -3.22,
+      "input_lra": 0.0,
+      "input_thresh": -30.05,
+      "target_offset": 0.01
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change; measured residual correction and peak limiter"
+  },
+  {
+    "file": "Patient/Ouch/Ouch_08.wav",
+    "group": "Patient",
+    "original_sha256": "dc0a539242794c994311a215aa4ed196418ebcf53f080af9617f2d50d195de55",
+    "processed_sha256": "6f3c2a1f7f79745664541aa5ca8c8162dbd8d0cfbac3b22c20ded0f9fe371769",
+    "target_lufs": -20,
+    "before": {
+      "input_i": -18.1,
+      "input_tp": -2.45,
+      "input_lra": 0.0,
+      "input_thresh": -28.1,
+      "target_offset": -0.0
+    },
+    "after": {
+      "input_i": -20.0,
+      "input_tp": -4.35,
+      "input_lra": 0.0,
+      "input_thresh": -30.0,
+      "target_offset": -0.0
+    },
+    "method": "two-pass EBU R128 loudnorm; linear gain where possible, dynamic peak limiting when needed; no pitch/time change"
+  },
+  {
+    "file": "UIAccepted.ogg",
+    "group": "Interface",
+    "original_sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a",
+    "processed_sha256": "886ef2dcf956ab8e81ebe13c440a359cfe73ae2e6b9ab3dda1965f8c81079ad3",
+    "target_lufs": -24,
+    "before": {
+      "input_i": null,
+      "input_tp": -0.93,
+      "input_lra": 0.0,
+      "input_thresh": -70.0,
+      "target_offset": null
+    },
+    "after": {
+      "input_i": null,
+      "input_tp": -5.84,
+      "input_lra": 0.0,
+      "input_thresh": -70.0,
+      "target_offset": null
+    },
+    "method": "constant gain, short cue peak normalization"
+  },
+  {
+    "file": "UISelect.ogg",
+    "group": "Interface",
+    "original_sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a",
+    "processed_sha256": "c2ca9bdac804f7eb6e4f0ce2f43ec17873f6e265db81c39dc02032e574f8eb87",
+    "target_lufs": -24,
+    "before": {
+      "input_i": null,
+      "input_tp": -1.1,
+      "input_lra": 0.0,
+      "input_thresh": -70.0,
+      "target_offset": null
+    },
+    "after": {
+      "input_i": null,
+      "input_tp": -5.9,
+      "input_lra": 0.0,
+      "input_thresh": -70.0,
+      "target_offset": null
+    },
+    "method": "constant gain, short cue peak normalization"
+  }
+]

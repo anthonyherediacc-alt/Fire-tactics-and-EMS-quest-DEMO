@@ -1,0 +1,10 @@
+# Quest 0.9.1: passthrough and controller placement
+
+Original application changes, 2026-11-09. No external model, texture, audio or animation asset added.
+
+- Installed Unity Meta OpenXR 2.7 camera/passthrough and composition-layer documentation and MetaOpenXRCameraSubsystem.cs: the camera provider registers its passthrough layer through the OpenXR composition-layer provider. Both features are enabled in this build. Camera alpha remains zero, HDR and post-processing remain disabled, and passthrough pre-splash is enabled.
+- [Unity Meta passthrough documentation](https://docs.unity3d.com/Packages/com.unity.xr.meta-openxr@2.7/manual/features/camera/passthrough.html) and [composition layers](https://docs.unity3d.com/Packages/com.unity.xr.meta-openxr@2.7/manual/features/camera/composition-layers.html). Installed package documentation/source was authoritative when web access to the versioned docs failed.
+- [Meta Quest Touch Plus](https://developers.meta.com/vr/documentation/unity/unity-touch-plus-controllers/), [Meta Quest input convention](https://developers.meta.com/vr/resources/vrc-quest-input-2/), and [Unity activation example](https://github.com/Unity-Technologies/XR-Interaction-Toolkit-Examples/blob/main/Documentation/ActivateInteractables.md): index trigger selects/activates; side grip holds/manipulates. Our original placement route uses a fresh index-trigger press; side grip remains panel movement.
+- Installed Unity XR Core Utils XROrigin.CurrentTrackingOriginMode: fallback floor height is taken only from a reported Floor tracking reference. It is not a camera-height guess, scene mesh or measured room boundary. The user explicitly requested that full-body mapped-area/furniture checks become advisories for this demo. Anchor creation and tracking remain required.
+
+The prior eye/gaze experiment is outside active Assets and not part of this version. Existing patient geometry/textures, authored clips, UI font and opt-in audio retain their prior source records. No new clinical findings, real sensing claims or grading are introduced. Dynamic hand occlusion and exaggerated contact reactions are requested next work, not implemented in 0.9.1.

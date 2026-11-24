@@ -1,0 +1,62 @@
+[
+  {
+    "file": "OpenStax_501_Structure_of_the_skin.jpg",
+    "title": "Structure of the skin",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/501_Structure_of_the_skin.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:501_Structure_of_the_skin.jpg",
+    "creator": "OpenStax College: J. Gordon Betts, Peter Desaix, Eddie Johnson",
+    "license": "CC BY 3.0 Unported",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "purpose": "Skin, dermis, hypodermal fat layer order; schematic, not tissue thickness or trauma morphology.",
+    "bytes": 668034,
+    "sha256": "1f08f33002a885c6c61d11c00de210c0f3becf2b6a841292148b27281c29e61e",
+    "downloaded_utc": "2026-11-17T00:19:25.254200+00:00",
+    "changes": "None locally. Original download.",
+    "use": "Research/reference only; not a patient texture or validated wound model."
+  },
+  {
+    "file": "Thigh_cross_section.svg",
+    "title": "Thigh cross section",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Thigh_cross_section.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Thigh_cross_section.svg",
+    "creator": "Marshall Strother / Mcstrother, adapted from Gray 1918 plate 432",
+    "license": "CC BY 3.0 Unported",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "purpose": "Thigh compartments and relative muscle/vessel relationships; an atlas section, not patient-specific coordinates.",
+    "bytes": 69846,
+    "sha256": "7b65444dff6a156a0487029703a132f0742722b3789a6e49ef0c63cb7ae6b2a2",
+    "downloaded_utc": "2026-11-17T00:19:25.513253+00:00",
+    "changes": "None locally. Original download.",
+    "use": "Research/reference only; not a patient texture or validated wound model."
+  },
+  {
+    "file": "Thigh_cross_section_1280.png",
+    "title": "Thigh cross section (Wikimedia raster preview)",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Thigh_cross_section.svg/1280px-Thigh_cross_section.svg.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Thigh_cross_section.svg",
+    "creator": "Marshall Strother / Mcstrother, adapted from Gray 1918 plate 432",
+    "license": "CC BY 3.0 Unported",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "purpose": "Blender image plane compatible raster of the SVG; Wikimedia rasterization.",
+    "bytes": 451802,
+    "sha256": "eaa179939aff2d92fbf992cabfb1e7e4da9f3b9945cd22cd20c3342588b455ba",
+    "downloaded_utc": "2026-11-17T00:19:26.011638+00:00",
+    "changes": "No local edits. Wikimedia-generated 1280px PNG rasterization of original SVG.",
+    "use": "Research/reference only; not a patient texture or validated wound model."
+  },
+  {
+    "file": "Gray430_anterior_thigh.png",
+    "title": "Gray plate 430, anterior thigh muscles",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Gray430.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Gray430.png",
+    "creator": "Henry Vandyke Carter; Henry Gray, Anatomy of the Human Body, 20th US edition, 1918",
+    "license": "Public domain (1918 publication; mechanical scan of public-domain original)",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Gray430.png#Licensing",
+    "purpose": "Anterior thigh muscle directions and relation to sartorius; historic atlas, corroborate with current anatomy.",
+    "bytes": 104117,
+    "sha256": "9ba6da6d97a899021dcc51532943b0a0beb02b3f17db81a31e3025b7d1baeddf",
+    "downloaded_utc": "2026-11-17T00:19:26.386546+00:00",
+    "changes": "None locally. Original download.",
+    "use": "Research/reference only; not a patient texture or validated wound model."
+  }
+]

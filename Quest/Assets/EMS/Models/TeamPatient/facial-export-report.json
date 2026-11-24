@@ -1,0 +1,74 @@
+{
+  "source_name": "VR Fire Tactics (Caucasion Male) (1).blend",
+  "source_saved": false,
+  "face_targets": {
+    "eyeBlinkLeft": {
+      "max_local_delta": 0.012613429752137051,
+      "vertices": 7840,
+      "target_unit_scale": 0.1
+    },
+    "eyeBlinkRight": {
+      "max_local_delta": 0.012613429752137051,
+      "vertices": 7840,
+      "target_unit_scale": 0.1
+    },
+    "browDownLeft": {
+      "max_local_delta": 0.006952015226565901,
+      "vertices": 7840,
+      "target_unit_scale": 0.1
+    },
+    "browDownRight": {
+      "max_local_delta": 0.006952015226565901,
+      "vertices": 7840,
+      "target_unit_scale": 0.1
+    }
+  },
+  "meshes": [
+    {
+      "name": "Human",
+      "vertices": 7840,
+      "shape_keys": [
+        "eyeBlinkLeft",
+        "eyeBlinkRight",
+        "browDownLeft",
+        "browDownRight"
+      ]
+    },
+    {
+      "name": "Human.eyebrow001",
+      "vertices": 124,
+      "shape_keys": []
+    },
+    {
+      "name": "Human.high-poly",
+      "vertices": 1064,
+      "shape_keys": []
+    },
+    {
+      "name": "Human.male_casualsuit01",
+      "vertices": 8426,
+      "shape_keys": []
+    },
+    {
+      "name": "Human.shoes02",
+      "vertices": 1594,
+      "shape_keys": []
+    },
+    {
+      "name": "Human.short01",
+      "vertices": 2984,
+      "shape_keys": []
+    },
+    {
+      "name": "Human.teeth_base",
+      "vertices": 3868,
+      "shape_keys": []
+    },
+    {
+      "name": "Human.tongue01",
+      "vertices": 226,
+      "shape_keys": []
+    }
+  ],
+  "bytes": 1983348
+}

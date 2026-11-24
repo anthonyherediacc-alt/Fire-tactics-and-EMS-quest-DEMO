@@ -1,0 +1,35 @@
+{
+  "model_revision": "d96e13766db93eaaac6ad398d7b01f1c94c7ff6e",
+  "files": [
+    {
+      "url": "https://huggingface.co/unity/inference-engine-blaze-pose/resolve/d96e13766db93eaaac6ad398d7b01f1c94c7ff6e/README.md",
+      "file": "MODEL-CARD.md",
+      "bytes": 820,
+      "sha256": "f18104142c5177aa7760e4d8cde24466a19dbbb62fb8f3b99604699ff90586eb"
+    },
+    {
+      "url": "https://huggingface.co/unity/inference-engine-blaze-pose/resolve/d96e13766db93eaaac6ad398d7b01f1c94c7ff6e/data/anchors.csv",
+      "file": "PoseAnchors.csv",
+      "bytes": 81144,
+      "sha256": "57598dc8d5b6881a820046aa1fcb866401aa922e7c75abfa8bab7b14c3e79f77"
+    },
+    {
+      "url": "https://huggingface.co/unity/inference-engine-blaze-pose/resolve/d96e13766db93eaaac6ad398d7b01f1c94c7ff6e/models/pose_detection.onnx",
+      "file": "pose_detection.onnx",
+      "bytes": 15058101,
+      "sha256": "72081da8481170bc6d8fafa716455ee210b61a8cefed84c67fcbbf889a4c38cf"
+    },
+    {
+      "url": "https://huggingface.co/unity/inference-engine-blaze-pose/resolve/d96e13766db93eaaac6ad398d7b01f1c94c7ff6e/models/pose_landmarks_detector_lite.onnx",
+      "file": "pose_landmarks_detector_lite.onnx",
+      "bytes": 5533849,
+      "sha256": "c9661bfb07f5baf0638cd67263d16b71d6512ae94908a069be0ade7f529b7248"
+    },
+    {
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "file": "LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ]
+}

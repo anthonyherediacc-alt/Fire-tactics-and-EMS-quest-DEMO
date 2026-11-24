@@ -1,0 +1,18 @@
+#pragma kernel PrepareRGB
+Texture2D<float4> Source;
+SamplerState sampler_LinearClamp;
+RWStructuredBuffer<float> RGB;
+int Size,EncodeSRGB;
+float4 ImageSize,CropX,CropY;
+[numthreads(8,8,1)]
+void PrepareRGB(uint3 id:SV_DispatchThreadID)
+{
+    if(id.x>=Size||id.y>=Size)return;
+    float3 samplePosition=float3(id.xy,1);
+    float2 uv=float2(dot(CropX.xyz,samplePosition),dot(CropY.xyz,samplePosition))/ImageSize.xy;
+    float3 c=0;
+    if(all(uv>=0)&&all(uv<=1))c=Source.SampleLevel(sampler_LinearClamp,uv,0).rgb;
+    if(EncodeSRGB!=0)c=lerp(c*12.92,1.055*pow(max(c,0),1.0/2.4)-.055,step(.0031308,c));
+    uint offset=(id.y*Size+id.x)*3;
+    RGB[offset]=c.r;RGB[offset+1]=c.g;RGB[offset+2]=c.b;
+}
