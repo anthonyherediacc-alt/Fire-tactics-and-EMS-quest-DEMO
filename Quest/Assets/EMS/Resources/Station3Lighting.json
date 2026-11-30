@@ -1,0 +1,10 @@
+{
+  "interiorMinimum": { "x": 4.14, "y": -7.3 },
+  "interiorMaximum": { "x": 11.93, "y": 8.65 },
+  "transitionMargin": 0.8,
+  "adaptationSeconds": 0.72,
+  "exteriorGain": 0.66,
+  "interiorGain": 0.76,
+  "daylight": { "x": 1.2, "y": 0.99, "z": 0.76 },
+  "shelfBounce": { "x": 0.22, "y": 0.15, "z": 0.085 }
+}

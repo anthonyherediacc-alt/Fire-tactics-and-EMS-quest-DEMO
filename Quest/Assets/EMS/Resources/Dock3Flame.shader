@@ -23,7 +23,8 @@ Shader "EMS/Dock3 Flame"
                 Varyings o; UNITY_SETUP_INSTANCE_ID(input); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 float3 centre=TransformObjectToWorld(float3(0,0,0));
                 float3 toEye=GetCameraPositionWS()-centre;
-                float3 right=SafeNormalize(cross(float3(0,1,0),float3(toEye.x,0,toEye.z)));
+                float3 flatEye=float3(toEye.x,0,toEye.z);
+                float3 right=dot(flatEye,flatEye)>1e-6 ? SafeNormalize(cross(float3(0,1,0),flatEye)) : float3(1,0,0);
                 float width=length(TransformObjectToWorldDir(float3(1,0,0),false));
                 float height=length(TransformObjectToWorldDir(float3(0,1,0),false));
                 float3 world=centre+right*(input.pos.x*width)+float3(0,input.pos.y*height,0);
@@ -47,7 +48,8 @@ Shader "EMS/Dock3 Flame"
                 half4 c=Flame(float2((i.uv.x-.77)*1.65+.5,i.uv.y*1.52+.01),23,seed+37);
                 half alpha=1-(1-a.a)*(1-b.a)*(1-c.a);
                 half3 rgb=(a.rgb*a.a+b.rgb*b.a+c.rgb*c.a)/max(.001,a.a+b.a+c.a);
-                return half4(rgb*1.65,alpha);
+                half3 radiance=rgb*1.65;
+                return half4(radiance/(1+max(radiance.r,max(radiance.g,radiance.b))*.23),alpha);
             }
             ENDHLSL
         }

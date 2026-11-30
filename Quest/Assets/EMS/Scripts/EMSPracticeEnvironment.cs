@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
+using Unity.Profiling;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -8,7 +9,7 @@ namespace EMS.Training
     public sealed class EMSPracticeEnvironment:MonoBehaviour
     {
         EMSTrainingController owner;
-        GameObject warehouse,ambulance;
+        GameObject ambulance;
         ARCameraManager cameraManager;
         ARCameraBackground background;
         EMSDepthOcclusion depth;
@@ -16,8 +17,15 @@ namespace EMS.Training
         Color previousBackgroundColor;
         Coroutine transition;
         readonly Dictionary<Collider,bool> roomColliders=new Dictionary<Collider,bool>();
+        readonly List<Collider> colliderBuffer=new List<Collider>();
+        static readonly ProfilerMarker ColliderUpdate=new ProfilerMarker("EMS.Station.ApplyRoomColliderChanges");
+        ARBoundingBoxManager[] boxManagers;
+        ARMeshManager[] meshManagers;
         public EMSQuestBoundary Boundary {get;private set;}
-        public bool WarehouseEnabled {get;private set;}
+        public bool FullSizeSelected {get;private set;}
+        public bool FullSizeActive {get;private set;}
+        // Legacy authoring and verification calls select the full-size Station 3 presentation.
+        public bool WarehouseEnabled=>FullSizeSelected;
         public bool Transitioning {get;private set;}
         public string Message {get;private set;}="";
         public bool CanToggle=>isActiveAndEnabled&&owner&&owner.Calibrated&&!owner.Placement.Editing&&!owner.QuestRoom.Busy;
@@ -27,19 +35,19 @@ namespace EMS.Training
             Boundary=GetComponent<EMSQuestBoundary>()??gameObject.AddComponent<EMSQuestBoundary>();Boundary.Initialize(owner.viewCamera);
             // Deliberately not persisted: every launch starts in passthrough.
         }
-        public void Toggle(){SetWarehouse(!WarehouseEnabled&&!Transitioning);}
-        public bool SetWarehouse(bool enabled)
+        public void Toggle(){SetFullSize(!FullSizeSelected&&!Transitioning);}
+        public bool SetWarehouse(bool enabled)=>SetFullSize(enabled);
+        public bool SetFullSize(bool enabled)
         {
-            if(enabled&&!CanToggle)return false;if(enabled==WarehouseEnabled&&!Transitioning)return true;
+            if(enabled&&!CanToggle)return false;
+            if(enabled==FullSizeSelected&&!Transitioning)return true;
             owner.Case.Pause();owner.QuestControls.SuspendInput();Message="";
             if(transition!=null){StopCoroutine(transition);transition=null;}Transitioning=false;
             if(enabled)
             {
-                if(!warehouse){var asset=Resources.Load<GameObject>("Environment/Warehouse");if(!asset){Message="Warehouse is unavailable.";return false;}warehouse=Instantiate(asset);warehouse.name="Optional warehouse practice environment";warehouse.SetActive(false);}
-                if(!ambulance){var asset=Resources.Load<GameObject>("Environment/Ambulance");if(asset){ambulance=Instantiate(asset);ambulance.name="Team supplied ambulance";ambulance.SetActive(false);}}
                 // Keep the real room visible until Quest reports the boundary restored.
                 Boundary.SetImmersiveRequested(true);
-                if(Boundary.CanEnterImmersive)EnterWarehouse();
+                if(Boundary.CanEnterImmersive)ConfirmFullSize();
                 else {Transitioning=true;transition=StartCoroutine(WaitForBoundary());}
             }
             else RestorePassthrough();
@@ -50,52 +58,110 @@ namespace EMS.Training
             float deadline=Time.unscaledTime+5;
             while(!Boundary.CanEnterImmersive&&Time.unscaledTime<deadline&&CanToggle)yield return null;
             transition=null;Transitioning=false;
-            if(CanToggle&&Boundary.CanEnterImmersive)EnterWarehouse();
-            else {Boundary.SetImmersiveRequested(false);Message="Warehouse paused: Quest boundary did not return. Try again.";}
+            if(CanToggle&&Boundary.CanEnterImmersive)ConfirmFullSize();
+            else {Boundary.SetImmersiveRequested(false);Message="Full-size Station 3 paused: Quest boundary did not return. Try again.";}
         }
-        void EnterWarehouse()
+        void ConfirmFullSize()
         {
+            FullSizeSelected=true;
+            if(owner.Case.Dock3.Active)EnterFullSize();
+        }
+        void EnterFullSize()
+        {
+            if(!ambulance)
+            {
+                var asset=Resources.Load<GameObject>("Environment/Ambulance");
+                if(asset){ambulance=Instantiate(asset);ambulance.name="Station 3 transport ambulance";ambulance.SetActive(false);}
+            }
             previousCamera=cameraManager&&cameraManager.enabled;previousBackground=background&&background.enabled;previousDepth=depth&&depth.enabled;
             previousBackgroundColor=owner.viewCamera.backgroundColor;
             if(cameraManager)cameraManager.enabled=false;if(background)background.enabled=false;if(depth)depth.enabled=false;
             owner.viewCamera.backgroundColor=new Color(.035f,.045f,.06f,1);
-            WarehouseEnabled=true;warehouse.SetActive(true);if(ambulance)ambulance.SetActive(true);
-            owner.Case.Record("environment","Warehouse selected; team supplied scene, adapted for Quest");
+            FullSizeActive=true;
+            MuteRoomGeometry();
+            owner.Case.Record("environment","Full-size Station 3 active");
         }
         void RestorePassthrough()
         {
             owner?.QuestControls?.Walking?.RestoreTrackingSpace();
-            bool wasWarehouse=WarehouseEnabled;
-            if(wasWarehouse)
+            bool wasImmersive=FullSizeActive;
+            if(wasImmersive)
             {
                 if(cameraManager)cameraManager.enabled=previousCamera;if(background)background.enabled=previousBackground;if(depth)depth.enabled=previousDepth;
                 if(owner&&owner.viewCamera)owner.viewCamera.backgroundColor=previousBackgroundColor;
             }
+            if(boxManagers!=null)
+                foreach(var boxes in boxManagers)if(boxes)boxes.trackablesChanged.RemoveListener(OnBoxesChanged);
+            if(meshManagers!=null)
+                foreach(var meshes in meshManagers)if(meshes)meshes.meshInfosChanged.RemoveListener(OnMeshesChanged);
+            boxManagers=null;
+            meshManagers=null;
             foreach(var pair in roomColliders)if(pair.Key)pair.Key.enabled=pair.Value;
-            roomColliders.Clear();WarehouseEnabled=false;
-            if(warehouse)warehouse.SetActive(false);if(ambulance)ambulance.SetActive(false);
+            roomColliders.Clear();FullSizeActive=false;FullSizeSelected=false;
+            if(ambulance)ambulance.SetActive(false);
             if(Boundary)Boundary.SetImmersiveRequested(false);
-            if(wasWarehouse&&owner)owner.Case.Record("environment","Passthrough restored");
+            if(wasImmersive&&owner)owner.Case.Record("environment","Passthrough restored");
         }
         void LateUpdate()
         {
-            if(!WarehouseEnabled)return;
-            if(!CanToggle){SetWarehouse(false);return;}
-            warehouse.SetActive(!owner.Case.Dock3.Active);
-            if(ambulance)ambulance.SetActive(!owner.Case.Dock3.Active || owner.Case.Dock3.Released);
-            // Saved real-room geometry must not become invisible obstacles in the virtual environment.
-            foreach(var box in FindObjectsByType<ARBoundingBox>(FindObjectsSortMode.None))MuteRoomColliders(box.transform);
-            foreach(var mesh in FindObjectsByType<ARMeshManager>(FindObjectsSortMode.None))foreach(var filter in mesh.meshes)if(filter)MuteRoomColliders(filter.transform);
-            warehouse.transform.SetPositionAndRotation(owner.patient.position,owner.patient.rotation);
-            if(ambulance)ambulance.transform.SetPositionAndRotation(owner.patient.TransformPoint(new Vector3(-4,0,-4)),owner.patient.rotation*Quaternion.Euler(0,90,0));
+            if(!FullSizeSelected)return;
+            if(!CanToggle || (FullSizeActive&&!owner.Case.Dock3.Active)){SetFullSize(false);return;}
+            if(!FullSizeActive&&owner.Case.Dock3.Active)
+            {
+                // Selection in the briefing leaves passthrough visible until the station can render.
+                if(!Boundary.CanEnterImmersive){SetFullSize(false);return;}
+                EnterFullSize();
+            }
+            if(!ambulance || !FullSizeActive)return;
+            bool released=owner.Case.Dock3.Released;
+            if(ambulance.activeSelf!=released)ambulance.SetActive(released);
+            if(released)ambulance.transform.SetPositionAndRotation(owner.patient.TransformPoint(new Vector3(-4,0,-4)),owner.patient.rotation*Quaternion.Euler(0,90,0));
         }
+        void MuteRoomGeometry()
+        {
+            // Inspect the existing room once, then react to AR Foundation updates while immersed.
+            foreach(var box in FindObjectsByType<ARBoundingBox>(FindObjectsInactive.Include))
+                MuteRoomColliders(box.transform);
+
+            boxManagers=FindObjectsByType<ARBoundingBoxManager>(FindObjectsInactive.Include);
+            foreach(var boxes in boxManagers)boxes.trackablesChanged.AddListener(OnBoxesChanged);
+
+            meshManagers=FindObjectsByType<ARMeshManager>(FindObjectsInactive.Include);
+            foreach(var meshes in meshManagers)
+            {
+                foreach(var filter in meshes.meshes)if(filter)MuteRoomColliders(filter.transform);
+                meshes.meshInfosChanged.AddListener(OnMeshesChanged);
+            }
+        }
+
+        void OnBoxesChanged(ARTrackablesChangedEventArgs<ARBoundingBox> changes)
+        {
+            foreach(var box in changes.added)if(box)MuteRoomColliders(box.transform);
+            foreach(var box in changes.updated)if(box)MuteRoomColliders(box.transform);
+        }
+
+        void OnMeshesChanged(ARMeshInfosChangedEventArgs changes)
+        {
+            foreach(var mesh in changes.added)if(mesh.meshFilter)MuteRoomColliders(mesh.meshFilter.transform);
+            foreach(var mesh in changes.updated)if(mesh.meshFilter)MuteRoomColliders(mesh.meshFilter.transform);
+        }
+
         void MuteRoomColliders(Transform root)
-        {foreach(var collider in root.GetComponentsInChildren<Collider>()){if(!roomColliders.ContainsKey(collider))roomColliders.Add(collider,collider.enabled);collider.enabled=false;}}
+        {
+            using var sample=ColliderUpdate.Auto();
+            root.GetComponentsInChildren(true,colliderBuffer);
+            foreach(var collider in colliderBuffer)
+            {
+                if(!roomColliders.ContainsKey(collider))roomColliders.Add(collider,collider.enabled);
+                if(collider.enabled)collider.enabled=false;
+            }
+            colliderBuffer.Clear();
+        }
         void OnDisable()
         {
             if(transition!=null){StopCoroutine(transition);transition=null;}Transitioning=false;
             RestorePassthrough();
         }
-        void OnDestroy(){if(warehouse)Destroy(warehouse);if(ambulance)Destroy(ambulance);}
+        void OnDestroy(){if(ambulance)Destroy(ambulance);}
     }
 }

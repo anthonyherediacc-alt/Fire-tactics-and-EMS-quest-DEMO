@@ -1,0 +1,12 @@
+{
+  "walkMetresPerSecond": 1.35,
+  "turnDegrees": 30,
+  "stickDeadZone": 0.2,
+  "turnRelease": 0.32,
+  "turnEngage": 0.72,
+  "vignetteFadeSeconds": 0.16,
+  "mildVignette": 0.48,
+  "strongVignette": 0.82,
+  "nozzleContactPulse": 0.21,
+  "nozzlePulseSeconds": 0.045
+}

@@ -1,4 +1,4 @@
-param([ValidateSet('All','Mission','Locomotion','Physics','Creator')][string]$Check='All')
+param([ValidateSet('All','Mission','Locomotion','Physics','Creator','Interface','Core','Art','Occupant','Dressing')][string]$Check='All')
 $ErrorActionPreference='Stop'
 $unity=(Get-Command unity -ErrorAction Stop).Source
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
@@ -9,6 +9,11 @@ $checks=@(
     @{Name='Locomotion'; Driver='station-locomotion.cs'; Receipt='Station-walking-test.txt'}
     @{Name='Physics'; Driver='station-physics.cs'; Receipt='Physics-checks.txt'}
     @{Name='Creator'; Driver='station-creator.cs'; Receipt='Creator-checks.txt'}
+    @{Name='Interface'; Driver='station-interface.cs'; Receipt='Station-interface-test.txt'}
+    @{Name='Core'; Driver='station-core.cs'; Receipt='Station-core-checks.txt'}
+    @{Name='Art'; Driver='station-art.cs'; Receipt='Station-art-checks.txt'}
+    @{Name='Occupant'; Driver='station-occupant.cs'; Receipt='Occupant-profile-checks.txt'}
+    @{Name='Dressing'; Driver='station-dressing.cs'; Receipt='Station-dressing-view.txt'}
 )
 foreach($entry in $checks){
     if($Check -ne 'All' -and $Check -ne $entry.Name){continue}

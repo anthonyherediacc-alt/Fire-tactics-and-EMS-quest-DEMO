@@ -49,15 +49,50 @@ namespace EMS.Training
         Transform activeHand;
         Hand movingHand;
         Hand placementHand;
+        Hand latchedNozzle;
+        Hand contactingNozzle;
+        StationControlProfile stationControls;
+        bool swappedSticks, toggleSpray;
+        int vignetteLevel;
+        const string SwapPreference="EMS.Station.SwappedSticks";
+        const string SprayPreference="EMS.Station.ToggleSpray";
+        const string VignettePreference="EMS.Station.Vignette";
         EMSPanelHandle movingPanel;
         public StationLocomotion Walking {get;private set;}
         public bool MovingPanel=>movingPanel&&movingPanel.Moving;
+        public string StationSticksLabel=>swappedSticks?"Right stick moves · Left stick turns":"Left stick moves · Right stick turns";
+        public string StationSticksShortLabel=>swappedSticks?"Move right · Turn left":"Move left · Turn right";
+        public string StationSprayLabel=>toggleSpray?"Nozzle · Toggle":"Nozzle · Hold";
+        public string StationSprayInstruction=>toggleSpray?"Press the trigger to toggle the water stream.":"Hold the trigger and sweep the burning areas.";
+        public string StationVignetteLabel=>vignetteLevel==2?"Motion vignette · Strong":vignetteLevel==1?"Motion vignette · Mild":"Motion vignette · Off";
+
+        public void SwapStationSticks()
+        {
+            swappedSticks=!swappedSticks;
+            PlayerPrefs.SetInt(SwapPreference,swappedSticks?1:0);
+            SuspendInput();
+        }
+
+        public void ToggleStationSprayMode()
+        {
+            toggleSpray=!toggleSpray;
+            PlayerPrefs.SetInt(SprayPreference,toggleSpray?1:0);
+            SuspendInput();
+        }
+
+        public void CycleStationVignette()
+        {
+            vignetteLevel=(vignetteLevel+1)%3;
+            Walking.VignetteLevel=vignetteLevel;
+            PlayerPrefs.SetInt(VignettePreference,vignetteLevel);
+            SuspendInput();
+        }
 #if UNITY_EDITOR
         public bool? TrackingForTests;
 #endif
         public bool InputBlocked {get;private set;}
         public bool HasFocus {get;private set;}=true;
-        public bool DrawOpticalMesh=>owner&&owner.PracticeEnvironment&&owner.PracticeEnvironment.WarehouseEnabled;
+        public bool DrawOpticalMesh=>owner&&owner.PracticeEnvironment&&owner.PracticeEnvironment.FullSizeActive;
         public bool BareHandsActive=>hands.Exists(h=>h.optical&&h.optical.Optical);
         public bool CanHandlePatient=>HasFocus&&!InputBlocked&&owner.Calibrated&&owner.Case.Dock3.Bedside&&!owner.Placement.Editing&&
             (!owner.QuestTools||!owner.QuestTools.ReviewOpen)&&(owner.Case.Running||owner.Case.Elapsed<=0f);
@@ -75,7 +110,11 @@ namespace EMS.Training
             var oldRaycaster=station.GetComponent<UnityEngine.UI.GraphicRaycaster>();if(oldRaycaster)oldRaycaster.enabled=false;
             station.gameObject.AddComponent<TrackedDeviceGraphicRaycaster>();
             if(!FindAnyObjectByType<XRInteractionManager>())new GameObject("Quest interaction manager").AddComponent<XRInteractionManager>();
-            Walking=new StationLocomotion(owner);
+            stationControls=StationControlProfile.Load();
+            swappedSticks=PlayerPrefs.GetInt(SwapPreference)!=0;
+            toggleSpray=PlayerPrefs.GetInt(SprayPreference)!=0;
+            vignetteLevel=Mathf.Clamp(PlayerPrefs.GetInt(VignettePreference),0,2);
+            Walking=new StationLocomotion(owner,stationControls){VignetteLevel=vignetteLevel};
             CreateHand("RightHand",Walking.TrackingSpace);
             CreateHand("LeftHand",Walking.TrackingSpace);
 
@@ -143,7 +182,7 @@ namespace EMS.Training
         }
         void LateUpdate()
         {
-            if(!owner)return;
+            if(!owner || hands.Count!=2)return;
             bool held=false,recall=false,triggerActive=false;
             foreach(var hand in hands){held|=hand.TriggerHeld||hand.GripHeld;triggerActive|=hand.TriggerHeld||hand.TriggerUp;recall|=hand.recall.WasPressedThisFrame();}
             if(Keyboard.current!=null&&Keyboard.current.rKey.wasPressedThisFrame)recall=true;
@@ -161,10 +200,14 @@ namespace EMS.Training
                 else if(Time.frameCount-releasedFrame>=2&&HasFocus&&!MovingPanel){InputBlocked=false;ui.enabled=true;foreach(var h in hands)h.ray.enableUIInteraction=true;}
                 return;
             }
+            var mission=owner.Case.Dock3;
+            bool nozzleReady=HasFocus && owner.Case.Running && owner.Calibrated && !owner.Placement.Editing &&
+                !owner.StationInputBlocked && mission.Active && mission.AtIncident && mission.Lead==Dock3Role.Fire && !mission.FireOut;
+            if(!nozzleReady){latchedNozzle=null;contactingNozzle=null;}
             if(owner.Approach)
             {
                 Vector2 Axis(Hand h)=>Tracked(h)&&!h.optical.Optical&&!h.ray.TryGetCurrentUIRaycastResult(out _)?h.stick.ReadValue<Vector2>():Vector2.zero;
-                Walking.Step(Axis(hands[1]),Axis(hands[0]).x,Time.unscaledDeltaTime);
+                Walking.Step(Axis(hands[swappedSticks?0:1]),Axis(hands[swappedSticks?1:0]).x,Time.unscaledDeltaTime);
             }
             bool previewUpdated=false;
             foreach(var h in hands)if(Tracked(h)&&(h.TriggerDown||(owner.Placement.Editing&&h.stick.ReadValue<Vector2>().sqrMagnitude>.09f)))placementHand=h;
@@ -176,8 +219,18 @@ namespace EMS.Training
                 bool directAllowed=tracked&&CanHandlePatient;
                 if(!directAllowed)hand.directReady=false;else if(!hand.GripHeld)hand.directReady=true;
                 hand.direct.enabled=directAllowed&&hand.directReady;
-                if(!tracked||!HasFocus){hand.patientPress=false;if(activeHand==hand.root.transform){activeHand=null;if(owner.QuestTools){owner.QuestTools.SetControllerValidity(false);owner.QuestTools.SetHeldRay(null);}}continue;}
+                if(!tracked||!HasFocus)
+                {
+                    if(latchedNozzle==hand)latchedNozzle=null;
+                    if(contactingNozzle==hand)contactingNozzle=null;
+                    hand.patientPress=false;
+                    if(activeHand==hand.root.transform){activeHand=null;if(owner.QuestTools){owner.QuestTools.SetControllerValidity(false);owner.QuestTools.SetHeldRay(null);}}
+                    continue;
+                }
                 bool overUI=hand.ray.TryGetCurrentUIRaycastResult(out var uiHit);
+                bool nozzleAiming=nozzleReady && tracked && hand.Aiming && !overUI;
+                if(!nozzleAiming && latchedNozzle==hand)latchedNozzle=null;
+                if(!nozzleAiming && contactingNozzle==hand)contactingNozzle=null;
                 if(hand.direct.hasSelection){hand.patientPress=false;hand.ray.enableUIInteraction=false;continue;}
                 hand.ray.enableUIInteraction=true;
                 if(!triggerActive&&!hand.direct.hasHover&&hand.GripDown&&overUI)
@@ -205,8 +258,7 @@ namespace EMS.Training
                     if(hand.Aiming && !overUI && owner.DockFire)
                     {
                         if(!owner.Case.Dock3.AtIncident){ if(hand.TriggerDown)owner.Approach.PointAtStop(ray); }
-                        else if(hand.TriggerHeld) owner.DockFire.Spray(ray);
-                        else if(hand==placementHand) owner.DockFire.Aim(ray);
+                        else if(nozzleAiming)HandleNozzle(hand,ray);
                     }
                     continue;
                 }
@@ -225,6 +277,25 @@ namespace EMS.Training
                 }
             }
         }
+        void HandleNozzle(Hand hand,Ray ray)
+        {
+            if(toggleSpray && hand.TriggerDown)latchedNozzle=latchedNozzle==hand?null:hand;
+            bool spraying=toggleSpray ? latchedNozzle==hand : hand.TriggerHeld;
+            if(!spraying)
+            {
+                if(contactingNozzle==hand)contactingNozzle=null;
+                if(placementHand==hand)owner.DockFire.Aim(ray);
+                return;
+            }
+            if(!owner.DockFire.Spray(ray,out bool contact))return;
+            if(contact && contactingNozzle!=hand && !hand.optical.Optical)
+            {
+                var node=hand==hands[0] ? UnityEngine.XR.XRNode.RightHand : UnityEngine.XR.XRNode.LeftHand;
+                var device=UnityEngine.XR.InputDevices.GetDeviceAtXRNode(node);
+                if(device.isValid)device.SendHapticImpulse(0,stationControls.NozzleContactPulse,stationControls.NozzlePulseSeconds);
+            }
+            contactingNozzle=contact ? hand : null;
+        }
         bool Tracked(Hand hand)
         {
 #if UNITY_EDITOR
@@ -235,6 +306,9 @@ namespace EMS.Training
         void EndPanelMove(){if(movingPanel)movingPanel.EndMove();movingPanel=null;movingHand=null;}
         void BlockInput()
         {
+            latchedNozzle=null;
+            contactingNozzle=null;
+            Walking?.Suspend();
             Walking?.Suspend();
             InputBlocked=true;releasedFrame=0;if(ui)ui.enabled=false;
             foreach(var h in hands){h.patientPress=false;h.directReady=false;if(h.ray)h.ray.enableUIInteraction=false;if(h.direct)h.direct.enabled=false;}

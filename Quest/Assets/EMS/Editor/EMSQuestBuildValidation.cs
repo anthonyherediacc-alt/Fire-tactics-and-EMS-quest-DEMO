@@ -32,6 +32,6 @@ public sealed class EMSQuestBuildValidation : IPreprocessBuildWithReport
         if(!boundary||!boundary.enabled)
             throw new BuildFailedException("EMS Quest requires Meta Boundary Visibility for passthrough room movement.");
         if(new SerializedObject(boundary).FindProperty("m_SuppressVisibility").boolValue)
-            throw new BuildFailedException("EMS Quest must control boundary suppression contextually so warehouse mode restores the boundary.");
+            throw new BuildFailedException("EMS Quest must restore its boundary before full-size Station 3.");
     }
 }

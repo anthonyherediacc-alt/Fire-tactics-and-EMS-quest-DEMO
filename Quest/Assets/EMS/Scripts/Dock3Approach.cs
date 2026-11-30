@@ -12,12 +12,17 @@ namespace EMS.Training
         TextMeshPro sign;
         Transform[] stops;
         StationWalkMap walkMap;
+        StationArtDirection art;
+        StationZoneLighting lighting;
+        StationDressingPlan dressingPlan;
+        StationDressingView dressing;
+        bool dressingLoaded;
         Vector3 arrival;
         bool doorway,arrivedByWalking;
         int lastStop=-1, run=-1;
         bool wasImmersive;
         Quaternion siteRotation;
-        public bool Immersive => owner.PracticeEnvironment && owner.PracticeEnvironment.WarehouseEnabled;
+        public bool Immersive => owner.PracticeEnvironment && owner.PracticeEnvironment.FullSizeActive;
         public bool Miniature => !Immersive;
         public Pose IncidentPose => new Pose(incident.position,siteRotation);
         public bool Visible => station && station.gameObject.activeSelf;
@@ -27,8 +32,19 @@ namespace EMS.Training
         void Build()
         {
             var definition=owner.Case.Dock3.Definition;
+            if(definition.environment=="Dock3Station")
+            {
+                var profile=Resources.Load<TextAsset>("StationDressingProfile");
+                if(profile && !StationDressingPlan.TryRead(profile.text,out dressingPlan,out string error))
+                    Debug.LogWarning("Station dressing profile skipped. "+error);
+            }
             station=Instantiate(Resources.Load<GameObject>(definition.environment)).transform;
             station.name="Station 3 gas station";
+            if(definition.environment=="Dock3Station")
+            {
+                lighting=StationZoneLighting.Load();
+                art=StationArtDirection.Apply(station);
+            }
             walkMap=StationWalkMap.Load(definition.environment);
             var nodes=station.GetComponentsInChildren<Transform>(true);
             stops=definition.route.Select(s=>{
@@ -42,7 +58,7 @@ namespace EMS.Training
             landmark.SetParent(station,false);
             sign=landmark.gameObject.AddComponent<TextMeshPro>();
             sign.font=Resources.Load<TMP_FontAsset>("Fonts/Atkinson-SDF");
-            sign.alignment=TextAlignmentOptions.Center;sign.fontSize=2.5f;sign.color=new Color32(255,206,99,255);
+            sign.alignment=TextAlignmentOptions.Center;sign.fontSize=2.0f;sign.color=new Color32(255,206,99,255);
             sign.rectTransform.sizeDelta=new Vector2(3.7f,.9f);
             sign.fontStyle=FontStyles.Bold; sign.textWrappingMode=TextWrappingModes.NoWrap;
         }
@@ -139,6 +155,12 @@ namespace EMS.Training
             bool visible=Immersive||!mission.AtIncident;
             station.gameObject.SetActive(visible);
             if(!visible)return;
+            if (Immersive && !dressingLoaded && dressingPlan!=null)
+            {
+                dressing=StationDressingView.Apply(station,dressingPlan);
+                dressingLoaded=true;
+            }
+            if(dressing)dressing.UpdatePresentation(Immersive,owner.Case.Elapsed);
             var head=owner.viewCamera.transform;
             if(run!=owner.Case.EncounterNumber || wasImmersive!=Immersive || lastStop<0)
             {
@@ -152,6 +174,8 @@ namespace EMS.Training
             if(lastStop!=mission.RouteStop || wasImmersive!=Immersive)PositionStop();
             if(Immersive&&mission.AtIncident)station.position+=owner.patient.position-incident.position;
             if(!Immersive)station.position=owner.patient.position+owner.patient.right*.94f+Vector3.up*.82f;
+            if(art)art.SyncStationSpace();
+            lighting?.Adapt(station.InverseTransformPoint(head.position),Time.unscaledDeltaTime,Immersive);
             landmark.gameObject.SetActive(!mission.AtIncident);
             if(!mission.AtIncident)
             {
@@ -170,3 +194,4 @@ namespace EMS.Training
         void OnDestroy(){if(station)Destroy(station.gameObject);}
     }
 }
+

@@ -81,7 +81,9 @@ namespace EMS.Training
             var presentation=patient.GetComponent<EMSPatientPresentation>();if(presentation){presentation.MotionPaused=!Case.Running;presentation.BreathsPerMinute=Case.Respirations;if(presentation.State!=Case.PatientState)presentation.SetState(Case.PatientState);}
             var contact=patient.Find("Ground contact shading");if(contact)contact.gameObject.SetActive(Placement.Mode==PlacementMode.GroundPlacement);
             RefreshInterface();
-            if(graphicsStatus)graphicsStatus.text="Selected: "+graphics.Preset+"\n"+graphics.Description+"\n\nMeasured: "+graphics.MeasuredFPS.ToString("0")+" FPS"+(DesktopPreview?" (Editor; not an iPhone benchmark)":"")+"\n\nBalanced is the default. Use Performance if the phone stutters or becomes warm. High favors detail and uses more power.";
+            if(graphicsStatus && graphicsStatus.gameObject.activeInHierarchy)
+                graphicsStatus.text=graphics.Preset+"\n"+graphics.Description+
+                    "\n\n"+(Application.isEditor?"Editor frame rate: ":"App frame rate: ")+graphics.MeasuredFPS.ToString("0")+" FPS";
             if(Case.Log.Count!=lastEventCount){for(int i=lastEventCount;i<Case.Log.Count;i++)if(Case.Log[i].kind=="event"){radio.Play();break;}lastEventCount=Case.Log.Count;}
             if(!DemoMode)
             {

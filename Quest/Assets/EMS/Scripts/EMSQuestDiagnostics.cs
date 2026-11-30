@@ -27,7 +27,7 @@ namespace EMS.Training
             var room=owner.QuestRoom;var placement=owner.Placement;
             string state=$"session={ARSession.state} cameraRunning={cameraManager&&cameraManager.subsystem!=null&&cameraManager.subsystem.running} room={room.State} floorRef={room.HasFloorReference} mappedFloors={room.FloorCount} placement={placement.Phase} preview={placement.ValidPreview} canPlace={placement.CanPlace} running={owner.Case.Running} listenerPaused={AudioListener.pause} listenerVolume={AudioListener.volume:F1} audioOutput={AudioSettings.Mobile.audioOutputStarted} clipsLoaded={owner.QuestAudio.LoadedClips} clipsFailed={owner.QuestAudio.FailedClips}";
             var boundary=owner.PracticeEnvironment.Boundary;
-            state+=$" boundarySuppressed={boundary.Suppressed} boundaryResult={boundary.LastResult} warehouse={owner.PracticeEnvironment.WarehouseEnabled}";
+            state+=$" boundarySuppressed={boundary.Suppressed} boundaryResult={boundary.LastResult} stationFullSize={owner.PracticeEnvironment.FullSizeActive}";
             if(state==lastState)return;lastState=state;Debug.Log("EMS Quest status "+state);
         }
     }

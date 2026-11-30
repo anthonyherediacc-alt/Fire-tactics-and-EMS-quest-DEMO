@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -10,11 +11,14 @@ namespace EMS.Training
         EMSTrainingController owner;
         Transform dock;
         StationExterior exterior;
+        StationSmoke smoke;
         readonly Transform[] flames = new Transform[3];
         readonly Renderer[][] cartons = new Renderer[3][];
         readonly bool[] scorched = new bool[3];
         readonly List<Material> materials = new List<Material>();
         Material fireMaterial, cardboard, charred;
+        Mesh flameCard;
+        static readonly ProfilerMarker SprayScope=new ProfilerMarker("EMS.Station.TraceAndDrawStream");
         LineRenderer stream;
         Light glow;
         Transform nozzle;
@@ -34,6 +38,8 @@ namespace EMS.Training
         static readonly Vector3[] centres = {
             new Vector3(-.70f,.45f,1.95f), new Vector3(.02f,.62f,2.16f), new Vector3(.72f,.40f,1.98f)
         };
+        [System.Serializable] struct FlameStrip { public float y,left,right; }
+        [System.Serializable] sealed class FlameEnvelope { public FlameStrip[] strips; }
 
         public void Initialize(EMSTrainingController controller) { owner = controller; }
 
@@ -60,7 +66,7 @@ namespace EMS.Training
             dock.SetPositionAndRotation(owner.patient.position,owner.patient.rotation);
             var freightAsset = Resources.Load<GameObject>("Dock3Freight");
             var freightColor = Resources.Load<Texture2D>("Dock3FreightColor");
-            cardboard = Surface("Kraft freight",Color.white);
+            cardboard = Surface("Kraft freight",new Color32(217,217,217,255));
             cardboard.mainTexture=freightColor; cardboard.SetFloat("_Smoothness",.1f);
             charred = Surface("Charred freight",new Color32(92,78,69,255));
             charred.mainTexture=freightColor; charred.SetFloat("_Smoothness",.06f);
@@ -68,6 +74,7 @@ namespace EMS.Training
             fireMaterial = new Material(Resources.Load<Shader>("Dock3Flame"));
             fireMaterial.SetTexture("_FlameAtlas",Resources.Load<Texture2D>("Dock3FlameAtlas"));
             materials.Add(fireMaterial);
+            flameCard=BuildFlameCard();
             for(int rail=0;rail<5;rail++)
                 Part("Pallet slat",PrimitiveType.Cube,dock,new Vector3(0,.057f,1.68f+rail*.165f),new Vector3(2.18f,.114f,.138f),wood);
             for(int i=0;i<3;i++)
@@ -90,8 +97,13 @@ namespace EMS.Training
                 if(i==0)box.gameObject.SetActive(false);
                 cartons[i]=renderers;
                 foreach(var part in renderers)part.sharedMaterial=cardboard;
-                flames[i] = Part("Burning carton "+(i+1),PrimitiveType.Quad,dock,c,Vector3.one,fireMaterial);
-                var renderer = flames[i].GetComponent<Renderer>();
+                var flame=new GameObject("Burning carton "+(i+1));
+                flames[i]=flame.transform;
+                flames[i].SetParent(dock,false);
+                flames[i].localPosition=c;
+                flame.AddComponent<MeshFilter>().sharedMesh=flameCard;
+                var renderer=flame.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial=fireMaterial;
                 renderer.shadowCastingMode=ShadowCastingMode.Off; renderer.receiveShadows=false;
             }
             glow = new GameObject("Freight fire light").AddComponent<Light>();
@@ -130,6 +142,32 @@ namespace EMS.Training
             carRoot.localRotation=Quaternion.Euler(0,(carBounds.size.z>carBounds.size.x?90:0)+10,0);
         }
 
+        static Mesh BuildFlameCard()
+        {
+            var description=Resources.Load<TextAsset>("StationFlameCard");
+            var strips=JsonUtility.FromJson<FlameEnvelope>(description.text).strips;
+            var vertices=new Vector3[strips.Length*2];
+            var uv=new Vector2[vertices.Length];
+            var triangles=new int[(strips.Length-1)*6];
+            for(int i=0;i<strips.Length;i++)
+            {
+                int left=i*2;
+                uv[left]=new Vector2(strips[i].left,strips[i].y);
+                uv[left+1]=new Vector2(strips[i].right,strips[i].y);
+                vertices[left]=new Vector3(uv[left].x-.5f,uv[left].y-.5f,0);
+                vertices[left+1]=new Vector3(uv[left+1].x-.5f,uv[left+1].y-.5f,0);
+                if(i==strips.Length-1)continue;
+                int offset=i*6;
+                triangles[offset]=left;triangles[offset+1]=left+2;triangles[offset+2]=left+1;
+                triangles[offset+3]=left+1;triangles[offset+4]=left+2;triangles[offset+5]=left+3;
+            }
+            var mesh=new Mesh {name="Station flame opacity envelope",vertices=vertices,uv=uv,triangles=triangles};
+            // The shader rotates the card toward the eye. Bounds must enclose all horizontal orientations.
+            mesh.bounds=new Bounds(Vector3.zero,Vector3.one);
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+
         void LateUpdate()
         {
             bool visible = owner && owner.Case.Dock3.Active && owner.Calibrated && !owner.Placement.Editing;
@@ -148,11 +186,11 @@ namespace EMS.Training
             else { dock.localScale=Vector3.one; if(owner.Approach.Immersive && owner.Approach.Visible)dock.rotation=owner.Approach.IncidentPose.rotation; }
             if(owner.Approach.Immersive && !exterior)exterior=StationExterior.Create(dock);
             if(exterior)exterior.gameObject.SetActive(owner.Approach.Immersive);
-            float heatSum=0;
+            var zoneHeat=Vector3.zero;
             for(int i=0;i<3;i++)
             {
                 float heat=mission.Heat(i);
-                heatSum+=heat;
+                zoneHeat[i]=heat;
                 var card=flames[i];card.gameObject.SetActive(heat>0);
                 if(scorched[i]!=(heat<.45f))
                 {
@@ -163,9 +201,11 @@ namespace EMS.Training
                 float height=.28f+.74f*heat;
                 card.localPosition=centres[i]+Vector3.up*(.10f+height*.42f);
                 card.localScale=new Vector3(.48f+.70f*heat,height*1.17f,1);
-                var towards=Vector3.ProjectOnPlane(owner.viewCamera.transform.position-card.position,Vector3.up);
-                if(towards.sqrMagnitude>.001f)card.rotation=Quaternion.LookRotation(towards);
             }
+            float heatSum=zoneHeat.x+zoneHeat.y+zoneHeat.z;
+            bool showSmoke=owner.Approach.Immersive&&mission.AtIncident;
+            if(showSmoke&&heatSum>0&&smoke==null)smoke=new StationSmoke(dock,centres);
+            smoke?.Refresh(showSmoke,owner.Case.Elapsed,zoneHeat);
             fireMaterial.SetFloat("_Clock",owner.Case.Elapsed);
             glow.intensity=heatSum*(.38f+.065f*Mathf.Sin(owner.Case.Elapsed*4));
             nozzle.gameObject.SetActive(aimFrame==Time.frameCount && owner.Case.Running && mission.Lead==Dock3Role.Fire && !mission.FireOut);
@@ -179,12 +219,16 @@ namespace EMS.Training
             nozzle.SetPositionAndRotation(ray.origin,Quaternion.LookRotation(ray.direction));
         }
 
-        public void Spray(Ray ray)
+        public void Spray(Ray ray) => Spray(ray,out _);
+
+        public bool Spray(Ray ray,out bool contact)
         {
+            contact=false;
             var mission=owner.Case.Dock3;
             if (!dock || !dock.gameObject.activeInHierarchy || !owner.Case.Running || !owner.Calibrated ||
                 owner.StationInputBlocked || owner.Placement.Editing || mission.Lead!=Dock3Role.Fire ||
-                !mission.AtIncident || mission.FireOut || sprayFrame==Time.frameCount) return;
+                !mission.AtIncident || mission.FireOut || sprayFrame==Time.frameCount) return false;
+            using var measure=SprayScope.Auto();
             Aim(ray);
             float dt=Mathf.Min(Time.unscaledDeltaTime,.1f);
             bool opening=sampleCount==0 || sprayFrame!=Time.frameCount-1;
@@ -193,11 +237,13 @@ namespace EMS.Training
             int active=0;
             for(int zone=0;zone<centres.Length;zone++)if(mission.Heat(zone)>0)active|=1<<zone;
             int nearest=TraceStream(ray,Mathf.Min(MaximumFlight,nozzleClock),active,out int count,out float contactTime);
+            contact=nearest>=0;
             // During startup, only the fraction of this tick that actually reached the incident counts.
-            if(nearest>=0)mission.Suppress(nearest,Mathf.Min(dt,Mathf.Max(0,nozzleClock-contactTime)));
+            if(contact)mission.Suppress(nearest,Mathf.Min(dt,Mathf.Max(0,nozzleClock-contactTime)));
             stream.positionCount=count;
             for(int i=0;i<count;i++)stream.SetPosition(i,streamPoints[i]);
             stream.enabled=true;
+            return true;
         }
 
         void RecordNozzle(Ray ray,float dt,bool opening)
@@ -280,7 +326,9 @@ namespace EMS.Training
 
         void OnDestroy()
         {
+            smoke?.Dispose();
             if(dock)Destroy(dock.gameObject);
+            if(flameCard)Destroy(flameCard);
             foreach(var mat in materials)if(mat)Destroy(mat);
         }
     }

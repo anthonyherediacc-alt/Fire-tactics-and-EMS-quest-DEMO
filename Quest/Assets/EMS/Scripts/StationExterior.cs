@@ -21,6 +21,7 @@ namespace EMS.Training
             var shader=Resources.Load<Shader>("StationExterior");
             sky=new Material(shader){name="Late morning desert horizon",renderQueue=(int)RenderQueue.AlphaTest+49};
             sky.EnableKeyword("STATION_SKY");
+            sky.SetTexture("_Daylight",Resources.Load<Texture2D>("StationDaylight"));
             asphalt=new Material(shader){name="Weathered service asphalt"};
             asphalt.SetTexture("_Aggregate",Resources.Load<Texture2D>("StationAsphalt"));
             panel=new Mesh{name="Station surface quad"};

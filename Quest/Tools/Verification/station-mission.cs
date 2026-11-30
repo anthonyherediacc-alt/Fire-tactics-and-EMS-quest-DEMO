@@ -68,9 +68,12 @@ async void Run()
     Capture("Driver-kneeling",wristBone.position+p.up*.65f+p.right*.38f-p.forward*.21f,wristBone.position+p.forward*.10f,53);
     var root=GameObject.Find("Dock 3 freight").transform;
     var spot=root.TransformPoint(new Vector3(0,.66f,2.13f));var eye=root.TransformPoint(new Vector3(1.75f,1.5f,-1.65f));
-    Capture("Warehouse-mission",eye,p.TransformPoint(new Vector3(0,.3f,.82f)),55);
+    Capture("Station-crash-site",eye,p.TransformPoint(new Vector3(0,.3f,.82f)),55);
     Capture("Dock-fire",root.TransformPoint(new Vector3(.74f,1.26f,.48f)),spot,51);
     Check(root.GetComponentsInChildren<Renderer>().All(r=>r.sharedMaterial&&r.sharedMaterial.shader.isSupported),"Cartons, flames, nozzle and water use supported materials");
+    var smoke=root.Find("Station fire smoke").GetComponent<MeshRenderer>();
+    Check(smoke.enabled && smoke.sharedMaterial.shader.isSupported &&
+          smoke.GetComponent<MeshFilter>().sharedMesh.vertexCount==36,"Active station fire uses a single bounded smoke mesh");
     float heat=mission.Heat(1);
     c.DockFire.Spray(new Ray(spot+Vector3.up*2,Vector3.up));await Frame();
     Check(mission.Heat(1)==heat,"An off-target stream leaves the fire burning");
@@ -84,6 +87,7 @@ async void Run()
        Check(mission.Heat(i)==0,"Aimed stream extinguishes freight "+(i+1));
     }
     Check(mission.FireOut&&scene.Log.Count(l=>l.kind=="dock3-fire"&&l.encounterNumber==enc)==1,"All fires out recorded once");
+    await Frame();Check(!smoke.enabled,"Extinguished station disables transparent smoke rendering");
     Press("Dock 3 mission");await Frame();Press("Incident handoff");await Frame();
     Check(mission.Released&&mission.HandoffAt>0&&!mission.Bedside,"Player releases casualty before EMS switch");
     float elapsed=scene.Elapsed;Press("Dock 3 mission");await Frame();

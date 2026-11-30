@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using Unity.Profiling;
 
 namespace EMS.Training
 {
@@ -7,6 +8,7 @@ namespace EMS.Training
     [DefaultExecutionOrder(550)]
     public sealed class EMSWoundFlow : MonoBehaviour
     {
+        static readonly ProfilerMarker FluidStep=new ProfilerMarker("EMS.Patient.UpdateWoundFluid");
         const int Samples=80,Sides=7,Patches=48,Rim=16;
         const float Step=1f/90f;
         struct Sample {public Vector3 Position,Velocity;public float Radius;public uint Serial;public bool Falling;}
@@ -81,8 +83,11 @@ namespace EMS.Training
             bool covered=owner.QuestTools.Physical.RestingDressing;
             float target=course.BleedingStopped||owner.Case.BleedingControlled?0:course.Pressure?.15f:covered?.32f:1;
             carry+=Mathf.Min(.1f,Time.deltaTime);
+            if(carry<Step)return;
+            using var sample=FluidStep.Auto();
             while(carry>=Step){carry-=Step;Tick(target,covered);}
-            DrawStream();if(dirty)DrawFloor();
+            if(target>0 || Falling>0)DrawStream();
+            if(dirty)DrawFloor();
         }
         void Tick(float target,bool covered)
         {

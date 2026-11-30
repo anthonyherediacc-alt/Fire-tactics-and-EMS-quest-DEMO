@@ -14,11 +14,20 @@ namespace EMS.Training
         const string Preference = "EMS.GraphicsPreset.v1";
         public EMSGraphicsPreset Preset { get; private set; }
         public float MeasuredFPS { get; private set; }
-        public string Description => Preset == EMSGraphicsPreset.Performance
-            ? "30 FPS target • 70% render scale • quarter-resolution textures • antialiasing off"
-            : Preset == EMSGraphicsPreset.Balanced
-            ? "60 FPS target • 85% render scale • half-resolution textures • 2x antialiasing"
-            : "60 FPS target • full render scale • full-resolution textures • 4x antialiasing";
+        public string Description => headset
+            ? Preset switch
+            {
+                EMSGraphicsPreset.Performance => "85% eye render scale · 2× MSAA · half-resolution textures",
+                EMSGraphicsPreset.Balanced => "100% eye render scale · 2× MSAA · full-resolution textures",
+                _ => "100% eye render scale · 4× MSAA · full-resolution textures"
+            }
+            : Preset switch
+            {
+                EMSGraphicsPreset.Performance => "30 FPS target · 70% render scale · quarter-resolution textures · antialiasing off",
+                EMSGraphicsPreset.Balanced => "60 FPS target · 85% render scale · half-resolution textures · 2× antialiasing",
+                _ => "60 FPS target · full render scale · full-resolution textures · 4× antialiasing"
+            };
+        bool headset;
         RenderPipelineAsset originalPipeline;
         UniversalRenderPipelineAsset runtimePipeline;
         int originalFPS, originalVsync, originalAA, originalTextureLimit;
@@ -29,6 +38,7 @@ namespace EMS.Training
         int frames;
         void Awake()
         {
+            headset = GetComponent<EMSTrainingController>().HeadsetMode;
             originalPipeline=QualitySettings.renderPipeline;
             var pipeline=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if(pipeline){runtimePipeline=Instantiate(pipeline);runtimePipeline.name="EMS runtime quality";QualitySettings.renderPipeline=runtimePipeline;}
@@ -42,13 +52,20 @@ namespace EMS.Training
         {
             Preset=(EMSGraphicsPreset)Mathf.Clamp((int)preset,0,2);
             int p=(int)Preset;
-            bool headset=GetComponent<EMSTrainingController>().HeadsetMode;
             QualitySettings.vSyncCount=0;
+            // The headset's OpenXR runtime selects its display rate. This caps the desktop Quest preview.
             Application.targetFrameRate=headset?72:p==0?30:60;
-            if(headset&&runtimePipeline){runtimePipeline.supportsHDR=false;runtimePipeline.renderScale=1;runtimePipeline.msaaSampleCount=4;runtimePipeline.shadowDistance=0;}
-            if(!headset&&runtimePipeline){runtimePipeline.renderScale=p==0?.7f:p==1?.85f:1;runtimePipeline.msaaSampleCount=p==0?1:p==1?2:4;runtimePipeline.shadowDistance=p==0?0:p==1?5:8;}
-            QualitySettings.antiAliasing=p==0?0:p==1?2:4;
-            QualitySettings.globalTextureMipmapLimit=2-p;
+            int samples = headset ? (p==2 ? 4 : 2) : (p==0 ? 1 : p==1 ? 2 : 4);
+            if(runtimePipeline)
+            {
+                if(headset)runtimePipeline.supportsHDR=false;
+                runtimePipeline.renderScale = headset ? (p==0 ? .85f : 1) : (p==0 ? .7f : p==1 ? .85f : 1);
+                runtimePipeline.msaaSampleCount = samples;
+                runtimePipeline.shadowDistance = headset ? 0 : p==0 ? 0 : p==1 ? 5 : 8;
+            }
+            QualitySettings.antiAliasing = samples==1 ? 0 : samples;
+            // Keep close-reading cues sharp at the default Quest setting.
+            QualitySettings.globalTextureMipmapLimit = headset ? (p==0 ? 1 : 0) : 2-p;
             QualitySettings.shadows=p==0?ShadowQuality.Disable:p==1?ShadowQuality.HardOnly:ShadowQuality.All;
             QualitySettings.shadowResolution=p==2?ShadowResolution.High:ShadowResolution.Low;
             QualitySettings.shadowDistance=p==0?0:p==1?5:12;

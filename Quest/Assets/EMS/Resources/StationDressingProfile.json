@@ -1,0 +1,86 @@
+{
+  "wealth_tier": "working_class",
+  "maintenance_habit": 0.55,
+  "tidiness": 0.22,
+  "repair_style": "diy_patchwork",
+  "emotional_tone": "utilitarian",
+  "occupant_archetype": "shift_crew",
+  "wind_tag": "desert_crosswind",
+  "Seed": 31415,
+  "Bounds": {
+    "Id": "station footprint",
+    "Center": { "x": 0, "y": 2.56, "z": 0 },
+    "Size": { "x": 41.24, "y": 5.4, "z": 36.12 }
+  },
+  "KeepOut": [
+    {
+      "Id": "shop entrance and approach",
+      "Center": { "x": 3.45, "y": 1.10, "z": 0 },
+      "Size": { "x": 4.7, "y": 2.2, "z": 2.18 }
+    },
+    {
+      "Id": "main browsing aisle",
+      "Center": { "x": 8.35, "y": 1.14, "z": 0.075 },
+      "Size": { "x": 5, "y": 2.24, "z": 1.36 }
+    },
+    {
+      "Id": "delivery sign sightline",
+      "Center": { "x": 7.31, "y": 2.85, "z": 8.61 },
+      "Size": { "x": 3.8, "y": 0.52, "z": 0.85 }
+    },
+    {
+      "Id": "patient working area",
+      "Center": { "x": 6.65, "y": 1.14, "z": 11.35 },
+      "Size": { "x": 3.6, "y": 2.2, "z": 4.2 }
+    }
+  ],
+  "Mounts": [
+    {
+      "Id": "receiving-shift-board", "Pass": "Functional", "Tag": "service-board",
+      "Position": { "x": 6.09, "y": 1.37, "z": 8.194 }, "Yaw": 180, "Clearance": 0.31, "ViewPriority": 3
+    },
+    {
+      "Id": "north-rack-stock", "Pass": "Functional", "Tag": "shelf",
+      "Position": { "x": 7.46, "y": 1.532, "z": -1.18 }, "Yaw": 180, "Clearance": 0.24, "ViewPriority": 2
+    },
+    {
+      "Id": "south-rack-stock", "Pass": "Functional", "Tag": "shelf",
+      "Position": { "x": 8.74, "y": 1.532, "z": 1.76 }, "Yaw": 0, "Clearance": 0.24, "ViewPriority": 2
+    },
+    {
+      "Id": "checkout-slip-stack", "Pass": "Behavioral", "Tag": "receipt",
+      "Position": { "x": 9.12, "y": 0.933, "z": -5.52 }, "Yaw": 4, "YawTolerance": 5, "Clearance": 0.18
+    },
+    {
+      "Id": "receiving-stock-check", "Pass": "Behavioral", "Tag": "stock-check",
+      "Position": { "x": 7.27, "y": 1.30, "z": 8.194 }, "Yaw": 180, "Clearance": 0.18, "ViewPriority": 2
+    },
+    {
+      "Id": "receiving-loose-notice", "Pass": "SurfaceHistory", "Tag": "bulletin",
+      "Position": { "x": 6.57, "y": 1.42, "z": 8.196 }, "Yaw": 180, "Clearance": 0.13, "ViewPriority": 2
+    },
+    {
+      "Id": "north-rack-edge", "Pass": "SurfaceHistory", "Tag": "rack-edge",
+      "Position": { "x": 8.66, "y": 0.456, "z": -0.876 }, "Yaw": 180, "Clearance": 0.25, "ViewPriority": 1
+    },
+    {
+      "Id": "entrance-threshold-edge", "Pass": "SurfaceHistory", "Tag": "sill",
+      "Position": { "x": 4.19, "y": 0.175, "z": -1.52 }, "Yaw": 88, "YawTolerance": 3, "Clearance": 0.2
+    },
+    {
+      "Id": "receiving-rail-face", "Pass": "SurfaceHistory", "Tag": "rail",
+      "Position": { "x": 9.85, "y": 0.315, "z": 9.452 }, "Yaw": 180, "Clearance": 0.16
+    }
+  ],
+  "Catalog": [
+    { "Id": "shift-board", "Pass": "Functional", "Tag": "service-board", "Radius": 0.28, "Height": 0.4, "Weight": 1 },
+    { "Id": "bottled-stock", "Pass": "Functional", "Tag": "shelf", "Radius": 0.24, "Height": 0.19, "Weight": 1.1, "Tone": "welcoming" },
+    { "Id": "boxed-stock", "Pass": "Functional", "Tag": "shelf", "Radius": 0.24, "Height": 0.16, "Weight": 1.3, "Tone": "utilitarian", "Tier": "working_class" },
+    { "Id": "delivery-slips", "Pass": "Behavioral", "Tag": "receipt", "Radius": 0.16, "Height": 0.025, "Weight": 1, "Archetype": "shift_crew" },
+    { "Id": "stock-check", "Pass": "Behavioral", "Tag": "stock-check", "Radius": 0.16, "Height": 0.28, "Weight": 1, "Archetype": "shift_crew" },
+    { "Id": "kinetic-notice", "Pass": "SurfaceHistory", "Tag": "bulletin", "Radius": 0.10, "Height": 0.20, "Weight": 1, "WindTag": "desert_crosswind" },
+    { "Id": "shelf-wear", "Pass": "SurfaceHistory", "Tag": "rack-edge", "Radius": 0.24, "Height": 0.075, "Weight": 1, "MinimumWear": 0.22 },
+    { "Id": "sill-repair", "Pass": "SurfaceHistory", "Tag": "sill", "Radius": 0.18, "Height": 0.006, "Weight": 1, "MinimumWear": 0.31, "RepairStyle": "diy_patchwork" },
+    { "Id": "bollard-scuff", "Pass": "SurfaceHistory", "Tag": "rail", "Radius": 0.14, "Height": 0.17, "Weight": 1, "MinimumWear": 0.28 }
+  ]
+}

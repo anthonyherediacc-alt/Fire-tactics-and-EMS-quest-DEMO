@@ -25,10 +25,10 @@ namespace EMS.Training
         UnityEngine.UI.Button paceButton;
         TextMeshProUGUI paceLabel;
         public EMSPracticeEnvironment PracticeEnvironment {get;private set;}
-        UnityEngine.UI.Button environmentButton;
-        TextMeshProUGUI environmentLabel;
         TMP_FontAsset demoFont;
         TextMeshProUGUI demoState, demoMessage, demoButtonLabel, demoDepth;
+        Transform demoReadings;
+        EMSCapabilities demoCapabilities;
         readonly TextMeshProUGUI[] demoUnits = new TextMeshProUGUI[4];
         readonly TextMeshProUGUI[] demoValues = new TextMeshProUGUI[4];
         UnityEngine.UI.Button demoButton;
@@ -68,21 +68,22 @@ namespace EMS.Training
             safe=Rect("SafeArea",root.transform,0,0,0,0);safe.anchorMin=Vector2.zero;safe.anchorMax=Vector2.one;safe.offsetMin=safe.offsetMax=Vector2.zero;
             content=Rect("Layout",safe,0,0,640,360);content.anchorMin=content.anchorMax=new Vector2(.5f,.5f);content.pivot=new Vector2(.5f,.5f);if(HeadsetMode)content.anchoredPosition=new Vector2(0,30);
             if(!FindAnyObjectByType<EventSystem>())new GameObject("EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));
-            DemoPlane("Reading plane",content,0,0,640,HeadsetMode?420:360,DemoPaper);
-            DemoLabel("Brand",content,"Fieldlab",34,20,228,34,26,DemoInk).fontStyle=FontStyles.Bold;
-            demoState=DemoLabel("Demo state",content,"PLACE PATIENT",310,22,294,30,20,DemoBlue);
+            demoReadings=Rect("Readings layout",content,0,0,640,HeadsetMode?420:360);
+            DemoPlane("Reading plane",demoReadings,0,0,640,HeadsetMode?420:360,DemoPaper);
+            DemoLabel("Brand",demoReadings,"Fieldlab",34,20,228,34,26,DemoInk).fontStyle=FontStyles.Bold;
+            demoState=DemoLabel("Demo state",demoReadings,"PLACE PATIENT",310,22,294,30,20,DemoBlue);
             demoState.alignment=TextAlignmentOptions.TopRight;
-            DemoPlane("Section seam",content,34,64,572,1,new Color32(201,205,198,255));
-            DemoLabel("Vitals source",content,HeadsetMode?"SIMULATED READINGS / LAST ASSESSED":"SIMULATED VITALS",34,82,572,26,17,DemoMuted);
+            DemoPlane("Section seam",demoReadings,34,64,572,1,new Color32(201,205,198,255));
+            DemoLabel("Vitals source",demoReadings,HeadsetMode?"SIMULATED READINGS / LAST ASSESSED":"SIMULATED VITALS",34,82,572,26,17,DemoMuted);
             string[] titles={"HR","BP","RR","SpO2"};
             string[] units={"bpm","mmHg","breaths/min","%"};
             for(int i=0;i<4;i++)
             {
                 float x=34+i*146;
-                DemoLabel("Vital label "+i,content,titles[i],x,115,134,24,18,DemoMuted);
-                demoValues[i]=DemoLabel("Vital value "+i,content,"—",x,140,134,42,32,DemoInk);
+                DemoLabel("Vital label "+i,demoReadings,titles[i],x,115,134,24,18,DemoMuted);
+                demoValues[i]=DemoLabel("Vital value "+i,demoReadings,"—",x,140,134,42,32,DemoInk);
                 demoValues[i].fontStyle=FontStyles.Bold;
-                demoUnits[i]=DemoLabel("Vital unit "+i,content,units[i],x,184,134,30,HeadsetMode?13:16,DemoMuted);
+                demoUnits[i]=DemoLabel("Vital unit "+i,demoReadings,units[i],x,184,134,30,HeadsetMode?13:16,DemoMuted);
             }
             var buttonRect=Rect("Demo play",content,34,220,572,58);
             var buttonImage=buttonRect.gameObject.AddComponent<EMSRoundedImage>();buttonImage.Radius=20;buttonImage.color=DemoBlue;
@@ -91,8 +92,8 @@ namespace EMS.Training
             var colors=demoButton.colors;colors.highlightedColor=new Color(.91f,.95f,1);colors.pressedColor=new Color(.72f,.82f,.94f);colors.disabledColor=new Color(.62f,.66f,.70f,1);demoButton.colors=colors;
             demoButtonLabel=DemoLabel("Label",buttonRect,"Place patient",10,10,552,38,25,Color.white);
             demoButtonLabel.alignment=TextAlignmentOptions.Center;
-            demoMessage=DemoLabel("Patient interaction",content,"Tap the patient to inspect.",34,286,572,50,19,DemoInk);
-            demoDepth=DemoLabel("Placement source",content,"",34,337,572,18,12,DemoMuted);
+            demoMessage=DemoLabel("Patient interaction",demoReadings,"Tap the patient to inspect.",34,286,572,50,19,DemoInk);
+            demoDepth=DemoLabel("Placement source",demoReadings,"",34,337,572,18,12,DemoMuted);
             spatialUI=root.AddComponent<EMSWorldInterface>();spatialUI.Initialize(this);
             stationRecall=root.AddComponent<EMSStationRecall>();stationRecall.Initialize(this,spatialUI);
             patientInteraction=gameObject.AddComponent<EMSPatientInteraction>();patientInteraction.Initialize(this);
@@ -100,11 +101,11 @@ namespace EMS.Training
             if(HeadsetMode){Atmosphere=gameObject.AddComponent<EMSScenarioAtmosphere>();Atmosphere.Initialize(this);}
             if(HeadsetMode){PatientVoice=gameObject.AddComponent<EMSPatientVoice>();PatientVoice.Initialize(this);}
         }
-        UnityEngine.UI.Button RoomButton(string name,Transform parent,string text,float x,float y,float w,UnityEngine.Events.UnityAction action)
+        UnityEngine.UI.Button RoomButton(string name,Transform parent,string text,float x,float y,float w,UnityEngine.Events.UnityAction action,float height=38)
         {
-            var rect=Rect(name,parent,x,y,w,38);var image=rect.gameObject.AddComponent<EMSRoundedImage>();image.Radius=19;image.color=EMSUIStyle.Secondary;
+            var rect=Rect(name,parent,x,y,w,height);var image=rect.gameObject.AddComponent<EMSRoundedImage>();image.Radius=19;image.color=EMSUIStyle.Secondary;
             var button=rect.gameObject.AddComponent<UnityEngine.UI.Button>();button.targetGraphic=image;EMSUIStyle.Button(button);button.onClick.AddListener(action);
-            DemoLabel("Label",rect,text,8,3,w-16,32,18,DemoInk).alignment=TextAlignmentOptions.Center;return button;
+            DemoLabel("Label",rect,text,8,3,w-16,height-6,18,DemoInk).alignment=TextAlignmentOptions.Center;return button;
         }
         void BuildRoomControls()
         {
@@ -123,10 +124,9 @@ namespace EMS.Training
             cancelRepositionButton=RoomButton("Keep placement",roomDrawer.transform,"Keep placement",292,195,268,()=>{Placement.Cancel();ShowRoom(false);});
             if(questDepth)
             {
-                var depthButton=RoomButton("Depth mode",roomDrawer.transform,"Hands / objects: Soft",10,239,268,()=>questDepth.CycleMode());
+                var depthButton=RoomButton("Depth mode",roomDrawer.transform,"Hands / objects: Soft",10,239,550,()=>questDepth.CycleMode());
                 depthModeLabel=depthButton.GetComponentInChildren<TextMeshProUGUI>();
             }
-            environmentButton=RoomButton("Environment",roomDrawer.transform,"Scene: Passthrough",292,239,268,()=>PracticeEnvironment.Toggle());environmentLabel=environmentButton.GetComponentInChildren<TextMeshProUGUI>();
             roomDrawer.SetActive(false);
         }
         void ShowRoom(bool show)
@@ -187,7 +187,6 @@ namespace EMS.Training
             if(QuestRoom&&roomDrawer&&roomDrawer.activeSelf)
             {
                 paceButton.interactable=Case.Elapsed<=0&&!Case.Running;
-                environmentButton.interactable=PracticeEnvironment.CanToggle;environmentLabel.text=PracticeEnvironment.Transitioning?"Cancel scene change":PracticeEnvironment.WarehouseEnabled?"Scene: Warehouse":"Scene: Passthrough";
                 paceLabel.text="Time to critical: "+TimeSpan.FromSeconds(Case.Settings.timeToCritical).ToString(@"m\:ss")+(Case.Elapsed>0?" · locked":" · tap to change");
                 roomStatus.text=QuestRoom.Message+"\n"+(string.IsNullOrEmpty(PracticeEnvironment.Message)?PracticeEnvironment.Boundary.Status:PracticeEnvironment.Message);
                 if(questDepth)
@@ -199,14 +198,19 @@ namespace EMS.Training
             bool placing=!Placement.HasPlacement||Placement.Editing;
             bool tracking=!placing&&!Calibrated;
             demoButtonLabel.text=placing?"Place patient":tracking?"Reacquiring floor…":Case.Running?"Pause":Case.Complete?"Play again":"Play";
+            if(Case.Dock3.Active&&!Case.Running&&!Case.Complete&&!placing&&!tracking)demoButtonLabel.text="Resume";
             demoButton.interactable=!demoBusy&&!Placement.Busy&&(placing?Placement.CanPlace:Calibrated);
+            if(!demoReadings.gameObject.activeSelf)return;
             demoState.text=placing?(Placement.ValidPreview?"FLOOR POINT FOUND":HeadsetMode?"POINT AT THE FLOOR":"SCAN THE FLOOR"):tracking?"TRACKING LIMITED":Case.Complete?"DEMO FINISHED":Case.Running?"PLAYING  "+TimeSpan.FromSeconds(Case.Elapsed).ToString(@"mm\:ss"):"PAUSED";
             bool showVitals=Placement.HasPlacement;
-            demoValues[0].text=showVitals?Case.Pulse.ToString(CultureInfo.InvariantCulture):"—";
-            demoValues[1].text=showVitals?Case.Systolic+"/"+Case.Diastolic:"—";
-            demoValues[2].text=showVitals?Case.Respirations.ToString(CultureInfo.InvariantCulture):"—";
-            demoValues[3].text=showVitals?Case.Saturation.ToString(CultureInfo.InvariantCulture):"—";
             if(HeadsetMode&&QuestTools)for(int i=0;i<4;i++){demoValues[i].text=showVitals?QuestTools.Value(i):"—";demoUnits[i].text=QuestTools.UnitAndTime(i);}
+            else
+            {
+                demoValues[0].text=showVitals?Case.Pulse.ToString(CultureInfo.InvariantCulture):"—";
+                demoValues[1].text=showVitals?Case.Systolic+"/"+Case.Diastolic:"—";
+                demoValues[2].text=showVitals?Case.Respirations.ToString(CultureInfo.InvariantCulture):"—";
+                demoValues[3].text=showVitals?Case.Saturation.ToString(CultureInfo.InvariantCulture):"—";
+            }
             if(placing)demoMessage.text=Placement.ValidPreview?HeadsetMode?Placement.Message:Placement.MeasurementText+". "+(Placement.Fits?"Check clear space, then Place.":"Body area partly scanned; visually check clear floor."):HeadsetMode&&QuestControls?QuestControls.FloorMessage:Placement.Message;
             else if(tracking)demoMessage.text="Motion paused. Rescan the original area, then press Play.";
             else if(HeadsetMode&&QuestTools)demoMessage.text=QuestTools.Message;
@@ -214,10 +218,14 @@ namespace EMS.Training
             else if(HeadsetMode)demoMessage.text=Case.Running?"Reach for a limb or a tool.":"Position the limbs, then press Play.";
             else demoMessage.text=Case.Running?"Tap head, chest, arm or injured thigh to inspect.":"Press Play to animate the patient. Tap to inspect.";
             if(Case.Dock3.Active&&!placing&&!tracking){demoMessage.text=Case.Dock3.Objective;demoState.text=Case.Complete?"MISSION COMPLETE":"STATION 3  /  "+Case.Dock3.Lead.ToString().ToUpperInvariant();}
-            var capability=FindFirstObjectByType<EMSCapabilities>();
             bool handsOnly=HeadsetMode&&QuestControls&&QuestControls.BareHandsActive;
             if(handsOnly)demoDepth.text=placing?"AIM AT THE FLOOR · PINCH TO PLACE":"Close your hand to grab · Pinch to select";
-            else demoDepth.text=HeadsetMode&&placing?"INDEX TRIGGER TO PLACE · THUMBSTICK TO TURN":placing?(Placement.ValidPreview?Placement.SurfaceSource:capability?capability.Status:"Checking floor detection"):(HeadsetMode?"Trigger to use · Side grip to move panels · B/Y recall":"Hold two fingers still to recall controls · keyboard R");
+            else if(placing&&!HeadsetMode&&!Placement.ValidPreview)
+            {
+                if(!demoCapabilities)demoCapabilities=FindFirstObjectByType<EMSCapabilities>();
+                demoDepth.text=demoCapabilities?demoCapabilities.Status:"Checking floor detection";
+            }
+            else demoDepth.text=HeadsetMode&&placing?"INDEX TRIGGER TO PLACE · THUMBSTICK TO TURN":placing?Placement.SurfaceSource:(HeadsetMode?"Trigger to use · Side grip to move panels · B/Y recall":"Hold two fingers still to recall controls · keyboard R");
         }
         public void InspectDemoPatient(EMSPatientRegion region)
         {

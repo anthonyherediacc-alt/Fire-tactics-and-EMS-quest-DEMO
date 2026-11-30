@@ -13,10 +13,11 @@ namespace EMS.Training
         Quaternion patientLocalRotation;
         int placementRevision=-1;
         bool docked,hadPlacement,setupTrackingSeen;
+        float panelScale=1f;
         public EMSPanelHandle MoveHandle {get;private set;}
         public bool Docked=>docked;
         public Canvas Canvas=>canvas;
-        public float PhysicalWidth=>owner&&owner.DemoMode?.72f:WidthMeters;
+        public float PhysicalWidth=>owner&&owner.DemoMode?.72f*panelScale:WidthMeters;
         public void Initialize(EMSTrainingController controller)
         {
             owner=controller;canvas=GetComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;canvas.worldCamera=owner.viewCamera;
@@ -25,6 +26,11 @@ namespace EMS.Training
             if(owner.DemoMode&&!owner.HeadsetMode)BuildSpatialBacking();
             if(owner.HeadsetMode)MoveHandle=EMSPanelHandle.Create(canvas,314,370,292,RememberPatientOffset);
             BringToCamera();
+        }
+        public void SetPanelScale(float requestedScale)
+        {
+            panelScale=Mathf.Clamp(requestedScale,1f,1.25f);
+            transform.localScale=Vector3.one*(PhysicalWidth/640f);
         }
         void BuildSpatialBacking()
         {
@@ -123,6 +129,7 @@ namespace EMS.Training
             }
             SetPose(position,facing);RememberPatientOffset();
         }
+        internal void ReturnToPatient(){DockBesidePatient();}
         public void SetExternalPose(Vector3 position,Quaternion rotation){SetPose(position,rotation);RememberPatientOffset();}
         void SetPose(Vector3 position,Quaternion rotation){transform.SetPositionAndRotation(position,rotation);}
         void RememberPatientOffset()

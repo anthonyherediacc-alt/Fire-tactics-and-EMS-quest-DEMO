@@ -1,4 +1,5 @@
 using Unity.XR.CoreUtils;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace EMS.Training
@@ -6,16 +7,20 @@ namespace EMS.Training
     // Only tracked devices move through the authored station. Trackables and room anchors keep their original parent.
     public sealed class StationLocomotion
     {
-        const float WalkSpeed = 1.35f;
+        static readonly ProfilerMarker MoveMarker=new ProfilerMarker("EMS.Station.MoveTrackedRig");
         readonly Transform offset, head;
         readonly EMSTrainingController owner;
         readonly XROrigin origin;
+        readonly StationControlProfile profile;
+        StationComfortVignette vignette;
+        internal int VignetteLevel {get;set;}
         Camera physicalReference;
         public Transform TrackingSpace=>offset;
         bool turnArmed,awaitingNeutral;
-        public StationLocomotion(EMSTrainingController controller)
+        internal StationLocomotion(EMSTrainingController controller,StationControlProfile controls)
         {
             owner=controller;
+            profile=controls;
             head=controller.viewCamera.transform;
             origin=head.GetComponentInParent<XROrigin>();
             var tracking=origin.CameraFloorOffsetObject.transform;
@@ -43,6 +48,7 @@ namespace EMS.Training
         public void RestoreTrackingSpace()
         {
             if(!offset||!origin)return;
+            vignette?.Hide();
             offset.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
             if(physicalReference && origin.Camera==physicalReference && owner)origin.Camera=owner.viewCamera;
             turnArmed=false;awaitingNeutral=true;
@@ -53,6 +59,7 @@ namespace EMS.Training
             RestoreTrackingSpace();
             if(head&&offset&&head.parent==offset)head.SetParent(offset.parent,true);
             if(physicalReference)Object.Destroy(physicalReference.gameObject);
+            vignette?.Dispose();
             if(offset)Object.Destroy(offset.gameObject);
         }
 
@@ -66,10 +73,12 @@ namespace EMS.Training
         public void Suspend()
         {
             turnArmed=false;awaitingNeutral=true;
+            vignette?.Hide();
         }
 
         public void Step(Vector2 move,float turn,float dt)
         {
+            using var sample=MoveMarker.Auto();
             var mission=owner.Case.Dock3;
             if(!mission.Active || !owner.Approach.Immersive || owner.Placement.Editing)
             {
@@ -86,23 +95,31 @@ namespace EMS.Training
             }
             if(awaitingNeutral)
             {
-                if(move.magnitude>.20f || Mathf.Abs(turn)>.32f)return;
+                if(move.magnitude>profile.DeadZone || Mathf.Abs(turn)>profile.TurnRelease)return;
                 awaitingNeutral=false;
             }
-            if(Mathf.Abs(turn)<.32f)turnArmed=true;
-            if(turnArmed && Mathf.Abs(turn)>.72f)
+            if(Mathf.Abs(turn)<profile.TurnRelease)turnArmed=true;
+            if(turnArmed && Mathf.Abs(turn)>profile.TurnEngage)
             {
-                offset.RotateAround(head.position,Vector3.up,Mathf.Sign(turn)*30);
+                offset.RotateAround(head.position,Vector3.up,Mathf.Sign(turn)*profile.TurnDegrees);
                 turnArmed=false;
             }
-            float strength=Mathf.InverseLerp(.20f,1,move.magnitude);
-            if(strength<=0 || !owner.Approach.Visible)return;
+            float strength=Mathf.InverseLerp(profile.DeadZone,1,move.magnitude);
+            if(strength<=0 || !owner.Approach.Visible)
+            {
+                vignette?.Set(0,dt,profile.VignetteFadeSeconds);
+                return;
+            }
             Vector3 forward=Vector3.ProjectOnPlane(head.forward,Vector3.up);
             if(forward.sqrMagnitude<.005f)forward=Vector3.Cross(head.right,Vector3.up);
             forward.Normalize();
             var input=move.normalized;
-            var delta=(forward*input.y+Vector3.Cross(Vector3.up,forward)*input.x)*(WalkSpeed*strength*Mathf.Clamp(dt,0,.05f));
-            offset.position+=owner.Approach.WalkDelta(head.position,delta);
+            var delta=(forward*input.y+Vector3.Cross(Vector3.up,forward)*input.x)*(profile.WalkSpeed*strength*Mathf.Clamp(dt,0,.05f));
+            var allowed=owner.Approach.WalkDelta(head.position,delta);
+            offset.position+=allowed;
+            if(VignetteLevel>0 && vignette==null)vignette=new StationComfortVignette(owner.viewCamera);
+            float opacity=allowed.sqrMagnitude>0 ? profile.VignetteStrength(VignetteLevel) : 0;
+            vignette?.Set(opacity,dt,profile.VignetteFadeSeconds);
         }
     }
 }

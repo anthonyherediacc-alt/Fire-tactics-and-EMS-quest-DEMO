@@ -92,7 +92,7 @@ namespace EMS.Training
             var desired=suppress?XrBoundaryVisibility.VisibilitySuppressed:XrBoundaryVisibility.VisibilityNotSuppressed;
             if(lastRequest!=suppress || Visibility!=desired || LastResult!=0)Request(suppress);
             if(!suppress&&CanEnterImmersive&&Visibility==XrBoundaryVisibility.VisibilityNotSuppressed)suppressionMayBeActive=false;
-            Status=immersiveRequested?(CanEnterImmersive?"Quest boundary active for warehouse.":"Restoring Quest boundary…"):
+            Status=immersiveRequested?(CanEnterImmersive?"Quest boundary active for full-size Station 3.":"Restoring Quest boundary…"):
                 Suppressed&&suppress?"Walk around the patient · passthrough is on.":
                 !focused||paused?"Quest boundary active while app is suspended.":
                 !PassthroughVisible?"Waiting for passthrough to enable room movement…":

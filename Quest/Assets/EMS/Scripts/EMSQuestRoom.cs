@@ -46,7 +46,7 @@ namespace EMS.Training
         {
             if(Busy||owner.Placement.Busy)return;
             owner.Case.Pause();if(owner.QuestControls)owner.QuestControls.SuspendInput();
-            if(owner.PracticeEnvironment)owner.PracticeEnvironment.SetWarehouse(false);
+            if(owner.PracticeEnvironment)owner.PracticeEnvironment.SetFullSize(false);
 #if UNITY_EDITOR
             if(CaptureForTests==null){Message="Room capture runs on Quest. Editor uses a preview floor.";return;}
 #endif
