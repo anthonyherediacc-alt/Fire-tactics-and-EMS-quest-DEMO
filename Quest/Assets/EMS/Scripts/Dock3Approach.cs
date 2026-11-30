@@ -1,0 +1,172 @@
+using System.Linq;
+using TMPro;
+using UnityEngine;
+
+namespace EMS.Training
+{
+    [DefaultExecutionOrder(560)]
+    public sealed class Dock3Approach : MonoBehaviour
+    {
+        EMSTrainingController owner;
+        Transform station, landmark, start, entry, incident;
+        TextMeshPro sign;
+        Transform[] stops;
+        StationWalkMap walkMap;
+        Vector3 arrival;
+        bool doorway,arrivedByWalking;
+        int lastStop=-1, run=-1;
+        bool wasImmersive;
+        Quaternion siteRotation;
+        public bool Immersive => owner.PracticeEnvironment && owner.PracticeEnvironment.WarehouseEnabled;
+        public bool Miniature => !Immersive;
+        public Pose IncidentPose => new Pose(incident.position,siteRotation);
+        public bool Visible => station && station.gameObject.activeSelf;
+        public Transform CurrentLandmark => landmark;
+        public void Initialize(EMSTrainingController c) { owner=c; }
+
+        void Build()
+        {
+            var definition=owner.Case.Dock3.Definition;
+            station=Instantiate(Resources.Load<GameObject>(definition.environment)).transform;
+            station.name="Station 3 gas station";
+            walkMap=StationWalkMap.Load(definition.environment);
+            var nodes=station.GetComponentsInChildren<Transform>(true);
+            stops=definition.route.Select(s=>{
+                var marker=new GameObject(s.id).transform;
+                marker.SetParent(nodes.First(t=>t.name==s.anchor),false);
+                marker.localPosition=s.localOffset;
+                return marker;
+            }).ToArray();
+            start=stops[0];entry=stops[1];incident=stops[stops.Length-1];
+            landmark=new GameObject("Next location",typeof(RectTransform)).transform;
+            landmark.SetParent(station,false);
+            sign=landmark.gameObject.AddComponent<TextMeshPro>();
+            sign.font=Resources.Load<TMP_FontAsset>("Fonts/Atkinson-SDF");
+            sign.alignment=TextAlignmentOptions.Center;sign.fontSize=2.5f;sign.color=new Color32(255,206,99,255);
+            sign.rectTransform.sizeDelta=new Vector2(3.7f,.9f);
+            sign.fontStyle=FontStyles.Bold; sign.textWrappingMode=TextWrappingModes.NoWrap;
+        }
+
+        void PositionStop()
+        {
+            var m=owner.Case.Dock3;
+            var head=owner.viewCamera.transform;
+            var walking=owner.QuestControls.Walking;
+            // HMD yaw and height belong to the wearer through every voluntary location cut.
+            station.localScale=Vector3.one*(Immersive?1:.038f);
+            station.rotation=siteRotation;
+            if(!Immersive)
+            {
+                station.position=owner.patient.position+owner.patient.right*.94f+Vector3.up*.82f;
+            }
+            else
+            {
+                walking.EnterStation();
+                var destination=stops[m.RouteStop];
+                var physicalEye=walking.PhysicalHeadPosition;
+                physicalEye.y=owner.patient.position.y;
+                Vector3 alignment=(m.AtIncident?owner.patient.position:physicalEye)-destination.position;
+                if(lastStop>=0 && arrivedByWalking && !doorway)
+                    walking.PlaceHeadHorizontally(head.position+alignment);
+                else if(m.AtIncident && lastStop>=0)
+                {
+                    var approach=Vector3.ProjectOnPlane(stops[lastStop].position-incident.position,Vector3.up).normalized;
+                    walking.PlaceHeadHorizontally(owner.patient.position+approach*1.25f);
+                }
+                else walking.PlaceHeadHorizontally(physicalEye);
+                station.position+=alignment;
+            }
+            if(!m.AtIncident)
+            {
+                var from=station.InverseTransformPoint(stops[m.RouteStop].position);
+                var to=station.InverseTransformPoint(stops[m.RouteStop+1].position);
+                if(m.RouteStop+2==stops.Length)to+=(from-to).normalized*1.25f;
+                doorway=false;
+                arrival=Immersive&&walkMap!=null?walkMap.ReachableArrival(from,to,out doorway):to;
+            }
+            arrivedByWalking=false;
+            lastStop=m.RouteStop;wasImmersive=Immersive;
+        }
+
+        public Vector3 WalkDelta(Vector3 eye,Vector3 step)
+        {
+            var m=owner.Case.Dock3;
+            Vector3 floor=eye;floor.y=0;
+            Vector3 target=floor+step;
+            Vector3 centre;
+            float width;
+            if(m.AtIncident)
+            {
+                centre=owner.patient.position;centre.y=0;width=3.75f;
+            }
+            else if(walkMap==null)
+            {
+                Vector3 a=stops[m.RouteStop].position,b=stops[m.RouteStop+1].position;
+                a.y=b.y=0;var segment=b-a;
+                centre=a+segment*Mathf.Clamp01(Vector3.Dot(target-a,segment)/Mathf.Max(.0001f,segment.sqrMagnitude));
+                width=1.05f;
+            }
+            else {centre=station.position;centre.y=0;width=16.0f;}
+            // When a real step puts the head outside the limit, allow steps toward it and stop
+            // outward stick movement. Never move the head in the reverse of the stick direction.
+            float radius=Mathf.Max(width,(floor-centre).magnitude);
+            var confined=centre+Vector3.ClampMagnitude(target-centre,radius);
+            var delta=Vector3.ClampMagnitude(confined-floor,step.magnitude);
+            if(walkMap==null)return delta;
+            var local=station.InverseTransformDirection(delta);
+            return station.TransformDirection(walkMap.Slide(station.InverseTransformPoint(eye),local));
+        }
+
+        public bool PointAtStop(Ray ray)
+        {
+            if(!Visible || !owner.Case.Running || owner.Case.Dock3.AtIncident || owner.StationInputBlocked)return false;
+            float distance=Vector3.Dot(landmark.position-ray.origin,ray.direction);
+            if(distance<0 || Vector3.Distance(landmark.position,ray.GetPoint(distance))>(Immersive?1.35f:.12f))return false;
+            return owner.Case.Dock3.AdvanceRoute();
+        }
+
+        void LateUpdate()
+        {
+            var mission=owner.Case.Dock3;
+            if(!mission.Active||!owner.Calibrated||owner.Placement.Editing)
+            {
+                if(station)station.gameObject.SetActive(false);
+                if(lastStop>=0)owner.QuestControls.Walking.RestoreTrackingSpace();
+                lastStop=-1;
+                return;
+            }
+            if(!station)Build();
+            bool visible=Immersive||!mission.AtIncident;
+            station.gameObject.SetActive(visible);
+            if(!visible)return;
+            var head=owner.viewCamera.transform;
+            if(run!=owner.Case.EncounterNumber || wasImmersive!=Immersive || lastStop<0)
+            {
+                run=owner.Case.EncounterNumber;lastStop=-1;arrivedByWalking=false;
+                owner.QuestControls.Walking.RestoreTrackingSpace();
+                var gaze=Vector3.ProjectOnPlane(head.forward,Vector3.up);
+                var path=Vector3.ProjectOnPlane(station.InverseTransformPoint(entry.position)-station.InverseTransformPoint(start.position),Vector3.up);
+                if(gaze.sqrMagnitude<.01f)gaze=owner.patient.forward;
+                siteRotation=Quaternion.LookRotation(gaze)*Quaternion.Inverse(Quaternion.LookRotation(path));
+            }
+            if(lastStop!=mission.RouteStop || wasImmersive!=Immersive)PositionStop();
+            if(Immersive&&mission.AtIncident)station.position+=owner.patient.position-incident.position;
+            if(!Immersive)station.position=owner.patient.position+owner.patient.right*.94f+Vector3.up*.82f;
+            landmark.gameObject.SetActive(!mission.AtIncident);
+            if(!mission.AtIncident)
+            {
+                var next=station.TransformPoint(arrival);
+                if(Immersive && owner.Case.Running && !owner.StationInputBlocked &&
+                    Vector3.ProjectOnPlane(next-head.position,Vector3.up).sqrMagnitude<.55f*.55f)
+                {arrivedByWalking=mission.AdvanceRoute();return;}
+                landmark.position=next+Vector3.up*(Immersive?1.65f:.175f);
+                var dir=Vector3.ProjectOnPlane(landmark.position-head.position,Vector3.up);
+                if(dir.sqrMagnitude>.001f)landmark.rotation=Quaternion.LookRotation(dir);
+                landmark.localScale=Vector3.one*(Immersive?1:3);
+                sign.text=mission.Definition.route[mission.RouteStop+1].label.ToUpperInvariant();
+            }
+        }
+
+        void OnDestroy(){if(station)Destroy(station.gameObject);}
+    }
+}

@@ -426,7 +426,7 @@ namespace EMS.Training
             UpdateTargets();PositionHeldTool();
             if(encounter!=owner.Case.EncounterNumber){encounter=owner.Case.EncounterNumber;Cancel();attached=null;Message="Select a tool to obtain this encounter's simulated readings.";}
             bool available=owner.Placement.HasPlacement&&owner.Calibrated;
-            palette.gameObject.SetActive(available);
+            palette.gameObject.SetActive(available&&owner.Case.Dock3.Bedside);
             if(available&&!docked){Dock();docked=true;}
             if(available&&docked&&(!MoveHandle||!MoveHandle.Moving)){palette.transform.SetPositionAndRotation(owner.patient.TransformPoint(paletteOffset),owner.patient.rotation*paletteRotation);}
             if(!available||!owner.Case.Running){if(CrewVoice&&(CrewVoice.Listening||CrewVoice.Candidate!=EMSOrder.None))CrewVoice.Clear();}
@@ -500,6 +500,7 @@ namespace EMS.Training
         {
             Busy=false;sound.Stop();showUntil=Time.unscaledTime+5;
             var reading=new EMSToolReading(Selected,owner.Case,Selected==EMSAssessmentTool.Penlight&&attached?"demo-"+attached.Bone.name+"-v1":null,assistedListening?"assisted-ray":null);readings.Add(reading);
+            if(reading.HasPulse||reading.HasBloodPressure||reading.HasRespirations||reading.HasSaturation)owner.Case.Dock3.Reassess();
             if(instrument)instrument.Complete(reading);
             string time=TimeSpan.FromSeconds(reading.Seconds).ToString(@"mm\:ss");
             Message=Selected==EMSAssessmentTool.PulseOximeter?$"SpO2 {reading.Saturation}% · pulse {reading.Pulse} bpm @{time} (simulated).":
@@ -512,6 +513,7 @@ namespace EMS.Training
         public EMSToolReading RecordPhysicalReading(EMSAssessmentTool type,string target,string method)
         {
             var reading=new EMSToolReading(type,owner.Case,target,method);readings.Add(reading);
+            if(reading.HasPulse||reading.HasBloodPressure||reading.HasRespirations||reading.HasSaturation)owner.Case.Dock3.Reassess();
             owner.Case.Record("virtual-tool-reading",JsonUtility.ToJson(reading));SaveReport();return reading;
         }
         public void SetPhysicalListening(bool value)

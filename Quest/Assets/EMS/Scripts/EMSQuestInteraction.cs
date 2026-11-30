@@ -50,6 +50,7 @@ namespace EMS.Training
         Hand movingHand;
         Hand placementHand;
         EMSPanelHandle movingPanel;
+        public StationLocomotion Walking {get;private set;}
         public bool MovingPanel=>movingPanel&&movingPanel.Moving;
 #if UNITY_EDITOR
         public bool? TrackingForTests;
@@ -58,7 +59,7 @@ namespace EMS.Training
         public bool HasFocus {get;private set;}=true;
         public bool DrawOpticalMesh=>owner&&owner.PracticeEnvironment&&owner.PracticeEnvironment.WarehouseEnabled;
         public bool BareHandsActive=>hands.Exists(h=>h.optical&&h.optical.Optical);
-        public bool CanHandlePatient=>HasFocus&&!InputBlocked&&owner.Calibrated&&!owner.Placement.Editing&&
+        public bool CanHandlePatient=>HasFocus&&!InputBlocked&&owner.Calibrated&&owner.Case.Dock3.Bedside&&!owner.Placement.Editing&&
             (!owner.QuestTools||!owner.QuestTools.ReviewOpen)&&(owner.Case.Running||owner.Case.Elapsed<=0f);
         public string FloorMessage=>room?room.Message:"Loading room setup.";
         public IReadOnlyList<XRRayInteractor> Rays {get {var list=new List<XRRayInteractor>();foreach(var h in hands)list.Add(h.ray);return list;}}
@@ -74,9 +75,9 @@ namespace EMS.Training
             var oldRaycaster=station.GetComponent<UnityEngine.UI.GraphicRaycaster>();if(oldRaycaster)oldRaycaster.enabled=false;
             station.gameObject.AddComponent<TrackedDeviceGraphicRaycaster>();
             if(!FindAnyObjectByType<XRInteractionManager>())new GameObject("Quest interaction manager").AddComponent<XRInteractionManager>();
-            var origin=FindAnyObjectByType<XROrigin>();
-            CreateHand("RightHand",origin.CameraFloorOffsetObject.transform);
-            CreateHand("LeftHand",origin.CameraFloorOffsetObject.transform);
+            Walking=new StationLocomotion(owner);
+            CreateHand("RightHand",Walking.TrackingSpace);
+            CreateHand("LeftHand",Walking.TrackingSpace);
 
         }
         void CreateHand(string usage,Transform parent)
@@ -160,8 +161,13 @@ namespace EMS.Training
                 else if(Time.frameCount-releasedFrame>=2&&HasFocus&&!MovingPanel){InputBlocked=false;ui.enabled=true;foreach(var h in hands)h.ray.enableUIInteraction=true;}
                 return;
             }
+            if(owner.Approach)
+            {
+                Vector2 Axis(Hand h)=>Tracked(h)&&!h.optical.Optical&&!h.ray.TryGetCurrentUIRaycastResult(out _)?h.stick.ReadValue<Vector2>():Vector2.zero;
+                Walking.Step(Axis(hands[1]),Axis(hands[0]).x,Time.unscaledDeltaTime);
+            }
             bool previewUpdated=false;
-            foreach(var h in hands)if(Tracked(h)&&(h.TriggerDown||h.stick.ReadValue<Vector2>().sqrMagnitude>.09f))placementHand=h;
+            foreach(var h in hands)if(Tracked(h)&&(h.TriggerDown||(owner.Placement.Editing&&h.stick.ReadValue<Vector2>().sqrMagnitude>.09f)))placementHand=h;
             if(placementHand==null||!Tracked(placementHand))placementHand=hands.Find(Tracked);
             foreach(var hand in hands)
             {
@@ -193,6 +199,17 @@ namespace EMS.Training
                     if(owner.Placement.CanPlace){owner.Placement.Confirm();BlockInput();return;}
                     hand.patientPress=false;continue;
                 }
+                if(owner.Case.Dock3.Active && !owner.Case.Dock3.Bedside)
+                {
+                    hand.patientPress=false;
+                    if(hand.Aiming && !overUI && owner.DockFire)
+                    {
+                        if(!owner.Case.Dock3.AtIncident){ if(hand.TriggerDown)owner.Approach.PointAtStop(ray); }
+                        else if(hand.TriggerHeld) owner.DockFire.Spray(ray);
+                        else if(hand==placementHand) owner.DockFire.Aim(ray);
+                    }
+                    continue;
+                }
                 if(owner.QuestTools&&(hand.TriggerDown||!activeHand)){activeHand=hand.root.transform;owner.QuestTools.SetHeldRay(hand.grip.transform);}
                 if(owner.QuestTools&&activeHand==hand.root.transform)owner.QuestTools.SetControllerValidity(true);
                 if(hand.TriggerDown)
@@ -218,6 +235,7 @@ namespace EMS.Training
         void EndPanelMove(){if(movingPanel)movingPanel.EndMove();movingPanel=null;movingHand=null;}
         void BlockInput()
         {
+            Walking?.Suspend();
             InputBlocked=true;releasedFrame=0;if(ui)ui.enabled=false;
             foreach(var h in hands){h.patientPress=false;h.directReady=false;if(h.ray)h.ray.enableUIInteraction=false;if(h.direct)h.direct.enabled=false;}
             if(EventSystem.current)EventSystem.current.SetSelectedGameObject(null);
@@ -234,8 +252,8 @@ namespace EMS.Training
             HasFocus=focus;
             if(!focus&&owner){owner.Case.Pause();SuspendInput();}
         }
-        void OnDisable(){EndPanelMove();if(owner)BlockInput();}
+        void OnDisable(){EndPanelMove();Walking?.RestoreTrackingSpace();if(owner)BlockInput();}
         void OnApplicationQuit(){if(owner)SuspendInput();}
-        void OnDestroy(){foreach(var h in hands){if(h.root)Destroy(h.root);if(h.grip)Destroy(h.grip);}foreach(var a in actions)a.Dispose();}
+        void OnDestroy(){foreach(var h in hands){if(h.root)Destroy(h.root);if(h.grip)Destroy(h.grip);}foreach(var a in actions)a.Dispose();Walking?.Dispose();}
     }
 }

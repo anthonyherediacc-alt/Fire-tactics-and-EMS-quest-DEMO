@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "scenarioId": "station3.vehicle-crash",
+  "title": "Station 3 · vehicle crash",
+  "dispatch": "A car struck the service side of a gas station. One driver injured. Fire visible near the vehicle.",
+  "handoff": "Driver clear of vehicle. Open left thigh injury, burns to the left hand and face, scorched sleeve. Smoke exposure time unknown.",
+  "environment": "Dock3Station",
+  "vehicle": "Dock3Car",
+  "spreadDelay": 4,
+  "suppressionSeconds": 2,
+  "route": [
+    {
+      "id": "forecourt",
+      "label": "Forecourt",
+      "anchor": "Route_Forecourt",
+      "cue": "You’re at the station. Select the store entrance.",
+      "localOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "id": "entrance",
+      "label": "Store entrance",
+      "anchor": "Route_Entrance",
+      "cue": "Inside the store, follow the service-aisle sign.",
+      "localOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "id": "aisle",
+      "label": "Service aisle",
+      "anchor": "Route_Aisle",
+      "cue": "Fire is spreading outside the store. Go to the crash site.",
+      "localOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "id": "crash",
+      "label": "Crash site",
+      "anchor": "Route_Casualty",
+      "cue": "A vehicle and nearby stock are burning. One driver down.",
+      "localOffset": {
+        "x": -2,
+        "y": 0,
+        "z": 6.7
+      }
+    }
+  ]
+}

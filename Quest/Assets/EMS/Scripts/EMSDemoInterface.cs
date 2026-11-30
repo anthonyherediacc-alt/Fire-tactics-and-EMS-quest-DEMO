@@ -110,7 +110,8 @@ namespace EMS.Training
         {
             PracticeEnvironment=gameObject.AddComponent<EMSPracticeEnvironment>();PracticeEnvironment.Initialize(this);
             questDepth=viewCamera.GetComponent<EMSDepthOcclusion>();
-            var toggle=RoomButton("Room setup",content,"Setup",34,370,260,()=>ShowRoom(!roomDrawer.activeSelf));roomButtonLabel=toggle.GetComponentInChildren<TextMeshProUGUI>();
+            var toggle=RoomButton("Room setup",content,"Setup",34,370,105,()=>ShowRoom(!roomDrawer.activeSelf));roomButtonLabel=toggle.GetComponentInChildren<TextMeshProUGUI>();
+            BuildDock3Controls();
             roomDrawer=Rect("Room setup drawer",content,24,74,592,282).gameObject;
             var surface=roomDrawer.AddComponent<EMSRoundedImage>();surface.color=new Color32(240,244,249,255);surface.Radius=16;
             DemoLabel("Room title",roomDrawer.transform,"Room & practice",10,6,550,32,24,DemoInk).fontStyle=FontStyles.Bold;
@@ -130,7 +131,8 @@ namespace EMS.Training
         }
         void ShowRoom(bool show)
         {
-            roomDrawer.SetActive(show);roomButtonLabel.text=show?"Back to vitals":"Setup";
+            if(show) missionDrawer.SetActive(false);
+            roomDrawer.SetActive(show);roomButtonLabel.text=show?"Back":"Setup";
             if(show){Case.Pause();if(QuestTools)QuestTools.Cancel("Room setup opened");}
         }
         public bool SetDeteriorationWindow(float seconds)
@@ -167,7 +169,7 @@ namespace EMS.Training
             }
             if(!Calibrated)return;
             if(Case.Running){Case.Pause();return;}
-            if(Case.Complete)NewEncounter(Encounter.AcuteTrauma);
+            if(Case.Complete)NewEncounter(Encounter.AcuteTrauma,Case.Dock3.Mode);
             StartDemoEncounter();
         }
         void StartDemoEncounter()
@@ -181,6 +183,7 @@ namespace EMS.Training
         void RefreshDemoUI()
         {
             if(!demoButton)return;
+            if(HeadsetMode) RefreshDock3Controls();
             if(QuestRoom&&roomDrawer&&roomDrawer.activeSelf)
             {
                 paceButton.interactable=Case.Elapsed<=0&&!Case.Running;
@@ -210,6 +213,7 @@ namespace EMS.Training
             else if(!string.IsNullOrEmpty(interactionMessage)&&Time.unscaledTime<interactionExpires)demoMessage.text=interactionMessage;
             else if(HeadsetMode)demoMessage.text=Case.Running?"Reach for a limb or a tool.":"Position the limbs, then press Play.";
             else demoMessage.text=Case.Running?"Tap head, chest, arm or injured thigh to inspect.":"Press Play to animate the patient. Tap to inspect.";
+            if(Case.Dock3.Active&&!placing&&!tracking){demoMessage.text=Case.Dock3.Objective;demoState.text=Case.Complete?"MISSION COMPLETE":"STATION 3  /  "+Case.Dock3.Lead.ToString().ToUpperInvariant();}
             var capability=FindFirstObjectByType<EMSCapabilities>();
             bool handsOnly=HeadsetMode&&QuestControls&&QuestControls.BareHandsActive;
             if(handsOnly)demoDepth.text=placing?"AIM AT THE FLOOR · PINCH TO PLACE":"Close your hand to grab · Pinch to select";
@@ -217,7 +221,7 @@ namespace EMS.Training
         }
         public void InspectDemoPatient(EMSPatientRegion region)
         {
-            if(!DemoMode||!Calibrated||Placement.Editing)return;
+            if(!DemoMode||!Calibrated||Placement.Editing||!Case.Dock3.Bedside)return;
             if(region==EMSPatientRegion.Wound)ReactToPatientContact(EMSDemoReaction.WoundStartle);
             else if(region==EMSPatientRegion.Head&&PatientVoice)PatientVoice.Greet();
             if(HeadsetMode&&QuestTools){QuestTools.Inspect(region);return;}

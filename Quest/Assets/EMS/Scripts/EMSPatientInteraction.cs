@@ -73,7 +73,7 @@ namespace EMS.Training
         }
         public bool TryInspectRay(Ray ray,float distance)
         {
-            if(!owner||!owner.DemoMode||!owner.Calibrated||owner.Placement.Editing||owner.StationInputBlocked)return false;
+            if(!owner||!owner.DemoMode||!owner.Case.Dock3.Bedside||!owner.Calibrated||owner.Placement.Editing||owner.StationInputBlocked)return false;
             if(!TryFindPatient(ray,distance,out var region,out var point,out var normal))return false;
             owner.InspectDemoPatient(region);LastRegion=region;InspectionCount++;
             if(region==EMSPatientRegion.Wound&&owner.wound){point=owner.wound.position;normal=owner.patient.up;}

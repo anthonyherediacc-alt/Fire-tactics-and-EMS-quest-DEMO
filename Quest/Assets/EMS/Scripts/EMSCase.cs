@@ -72,17 +72,19 @@ namespace EMS.Training
         public int Diastolic => PhysicalTraumaEnabled&&Trauma.Critical?40:Findings?.diastolic ?? (Encounter==Encounter.AcuteTrauma ? (Worsened?50:66) : (Worsened?44:54));
         public int Respirations => Findings?.respirations ?? (Worsened?30:26);
         public float Temperature => Findings?.temperature ?? (Encounter==Encounter.AcuteTrauma?36.5f:39.2f);
-        public string Brief => Encounter==Encounter.AcuteTrauma
+        public string Brief => Dock3.Active ? "Gas station crash. One injured driver at the service lot." : Encounter==Encounter.AcuteTrauma
             ? "Reported road-rage shooting. Adult male with a thigh wound. Await the instructor scene-clear event before approaching. Findings and responses are authored training cues, pending instructor review."
             : "NEW ENCOUNTER: four days after the injury. The patient reports missed follow-up, fever and worsening wound pain. The wound is red with drainage. No active major bleeding. Suspect infection with shock.";
-        public EMSCase() { Reset(Encounter.AcuteTrauma); }
-        public void Reset(Encounter encounter)
+        public Dock3Incident Dock3 { get; }
+        public EMSCase() { Dock3 = new Dock3Incident(this); Reset(Encounter.AcuteTrauma); }
+        public void Reset(Encounter encounter, Dock3Mode mode = Dock3Mode.Practice)
         {
             EncounterNumber++;
             Encounter=encounter; Running=false; Complete=false; Worsened=false; BleedingControlled=false; VitalsTaken=false;
             PatientState=DemoPatientState.ResponsiveDistressed;Elapsed=0; Actions.Clear(); distractionFired=false; reassessFired=false;
             Trauma.Reset();
             Cue="Briefing ready. Place and lock the patient, confirm scene clear, then start when the instructor is ready.";
+            Dock3.Reset(mode);
             Record("encounter", Brief);
         }
         public void Start() { if(Complete)return; Settings.Validate(); if(Elapsed<=0)Cue="Encounter underway. Assess the patient and record care actions."; Running=true;Record("control","Started/resumed"); }
@@ -93,7 +95,7 @@ namespace EMS.Training
             Elapsed+=dt;
             if(PhysicalTraumaEnabled&&Encounter==Encounter.AcuteTrauma)
             {
-                var previous=Trauma.State;Trauma.Tick(dt,Settings.timeToCritical);BleedingControlled=Trauma.BleedingStopped;
+                var previous=Trauma.State;Trauma.Tick(dt,Settings.timeToCritical);Dock3.Tick();BleedingControlled=Trauma.BleedingStopped;
                 if(Trauma.Worsening&&!Worsened)TriggerDeterioration();
                 if(previous!=Trauma.State){Cue=Trauma.State+" (authored demo response)";Record("virtual-patient-state",Cue);}
                 return;
@@ -113,13 +115,22 @@ namespace EMS.Training
         }
         public bool ApplyVirtualTreatment(string action)
         {
-            if(!PhysicalTraumaEnabled||!Running||Complete||Encounter!=Encounter.AcuteTrauma)return false;
+            if(!PhysicalTraumaEnabled||!Running||Complete||Encounter!=Encounter.AcuteTrauma||!Dock3.Bedside)return false;
+            if(action=="transport"&&!Dock3.CanCallTransport)return false;
             if(!Trauma.Apply(action))return false;
             BleedingControlled=Trauma.BleedingStopped;
             Cue=action=="transport"?"Transport requested. Continue care and reassess until handoff.":"Virtual "+action+" applied. Reassess response; existing shock persists.";
             Record("virtual-treatment",action+"; authored response, no measured force/technique or instructor confirmation; "+EMSTraumaCourse.Source);
             return true;
         }
+        internal void CloseDock3(string outcome)
+        {
+            Complete = true;
+            Running = false;
+            Cue = outcome;
+            Record("dock3-outcome", outcome);
+        }
+
         public void SetPatientState(DemoPatientState state)
         {
             if(Complete)return;PatientState=state;Worsened=state==DemoPatientState.LessResponsive;
@@ -172,7 +183,7 @@ namespace EMS.Training
         public CaseReport CreateReport(string applicationVersion)
         {
             return new CaseReport{applicationVersion=applicationVersion,createdUtc=DateTime.UtcNow.ToString("O"),sessionId=SessionId,activeEncounter=Encounter.ToString(),activeEncounterNumber=EncounterNumber,
-                scenarioProfile=Profile?Profile.name:"Built-in authored case",scenarioReviewStatus=Profile?Profile.reviewStatus:"Authored demonstration; instructor review pending.",
+                scenario=Dock3.Active?"Station 3 crash":"GSW-01",scenarioProfile=Dock3.Active?"Station 3 vehicle crash":Profile?Profile.name:"Built-in authored case",scenarioReviewStatus=Profile?Profile.reviewStatus:"Authored demonstration; instructor review pending.",
                 settings=new ScenarioSettings{timeToCritical=Settings.timeToCritical,distractionAt=Settings.distractionAt,deteriorationAt=Settings.deteriorationAt,reassessmentAt=Settings.reassessmentAt,distractions=Settings.distractions,timedEvents=Settings.timedEvents},
                 entries=new List<LogEntry>(Log),observations=new List<ObservationSnapshot>(Observations)};
         }

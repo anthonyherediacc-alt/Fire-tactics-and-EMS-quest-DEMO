@@ -1,0 +1,17 @@
+Station 3 gas station crash demonstration
+
+Gas station and roadster — team-supplied GasStationScene.blend1 and Roadster.glb from Anthony's Assets collection. The station includes the convenience shop, forecourt, canopy and pump islands. Blender adaptations reduce geometry, remove redundant background assets, reconnect textures and add route landmarks. Original third-party rights for the supplied collection have not been independently established.
+
+Cardboard Box 01 — Rahul Chaudhary, Poly Haven. CC0.
+https://polyhaven.com/a/cardboard_box_01
+
+Animated flame texture — tauran, OpenGameArt. CC0. The 72-frame Blender render is sampled at three phase offsets for the vehicle and freight effects.
+https://opengameart.org/node/16791
+
+glTFast — Unity Technologies, Apache-2.0. Existing Unity importer for the glTF environment and car.
+https://github.com/Unity-Technologies/com.unity.cloud.gltfast
+
+Burn appearance reference — American Burn Association, Guidelines for Burn Patient Referral. The left hand uses an irregular dry center within a mottled surrounding injury. The cheek has a separate partial-thickness area and the sleeve is scorched. The appearance and demo progression are fictional and await clinical review.
+https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral
+
+The station response, field notebook, burn materials and linear mission logic were authored for this demonstration.

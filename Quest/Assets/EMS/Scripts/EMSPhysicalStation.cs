@@ -32,7 +32,7 @@ namespace EMS.Training
         Vector3 woundOffset;
         Quaternion woundRotation;
         float lastChestContact=-100;
-        public bool Available=>Owner&&Owner.Calibrated&&!Owner.Placement.Editing&&!Owner.StationInputBlocked&&!Owner.QuestTools.ReviewOpen;
+        public bool Available=>Owner&&Owner.Case.Dock3.Bedside&&Owner.Calibrated&&!Owner.Placement.Editing&&!Owner.StationInputBlocked&&!Owner.QuestTools.ReviewOpen;
         public bool Active=>Available&&Owner.Case.Running;
         public bool AnyHeld=>Tools.Any(t=>t&&t.Held);
         public bool Listening=>listening;
@@ -343,7 +343,7 @@ namespace EMS.Training
         {
             if(!Active)return;
             if(item.Kind==EMSProp.Penlight)item.LightOn=!item.LightOn;
-            if(item.Kind==EMSProp.Radio){Owner.Case.ApplyVirtualTreatment("transport");Hint="Transport requested. Control bleeding, reassess and prepare handoff.";Haptic(item,.25f);}
+            if(item.Kind==EMSProp.Radio){Owner.Case.ApplyVirtualTreatment("transport");Hint=Owner.Case.Dock3.Active?Owner.Case.Dock3.Objective:"Transport requested. Control bleeding, reassess and prepare handoff.";Haptic(item,.25f);}
             if(item.Kind==EMSProp.Stethoscope&&Owner.QuestTools.StethoscopeReachAssist)
             {
                 if(item.Assisted){item.Assisted=false;Hint="Direct chest contact listening.";}
@@ -387,7 +387,7 @@ namespace EMS.Training
         void LateUpdate()
         {
             if(!Owner)return;
-            bool has=Owner.Placement.HasPlacement&&Owner.Calibrated;
+            bool has=Owner.Placement.HasPlacement&&Owner.Calibrated&&Owner.Case.Dock3.Bedside;
             world.gameObject.SetActive(has);
             if(!has){StopListening();Owner.Case.Trauma.SetPressure(false);BagMask.Tick(false,head,hands,false,0);placed=false;return;}
             if(hands==null||hands.Length==0)hands=FindObjectsByType<EMSControllerHands>(FindObjectsSortMode.None);

@@ -64,6 +64,7 @@ namespace EMS.Training
         }
         void RestorePassthrough()
         {
+            owner?.QuestControls?.Walking?.RestoreTrackingSpace();
             bool wasWarehouse=WarehouseEnabled;
             if(wasWarehouse)
             {
@@ -80,6 +81,8 @@ namespace EMS.Training
         {
             if(!WarehouseEnabled)return;
             if(!CanToggle){SetWarehouse(false);return;}
+            warehouse.SetActive(!owner.Case.Dock3.Active);
+            if(ambulance)ambulance.SetActive(!owner.Case.Dock3.Active || owner.Case.Dock3.Released);
             // Saved real-room geometry must not become invisible obstacles in the virtual environment.
             foreach(var box in FindObjectsByType<ARBoundingBox>(FindObjectsSortMode.None))MuteRoomColliders(box.transform);
             foreach(var mesh in FindObjectsByType<ARMeshManager>(FindObjectsSortMode.None))foreach(var filter in mesh.meshes)if(filter)MuteRoomColliders(filter.transform);

@@ -68,7 +68,7 @@ namespace EMS.Training
         }
         public bool Request(EMSOrder order,string method)
         {
-            if(order==EMSOrder.None||!body||!owner.Case.Running||!owner.Calibrated||owner.Placement.Editing||owner.QuestTools.ReviewOpen)return false;
+            if(order==EMSOrder.None||!body||!owner.Case.Running||!owner.Case.Dock3.Bedside||!owner.Calibrated||owner.Placement.Editing||owner.QuestTools.ReviewOpen)return false;
             if(Order!=EMSOrder.None){Message="Partner is busy. Cancel the current order to reassign.";return false;}
             if(order==EMSOrder.Gauze&&(pad.Held||pad.Attached||owner.QuestTools.Physical.RestingDressing==pad)){Message="Gauze is already in use.";return false;}
             Order=order;observed=activeTime=0;Message="Partner: "+NameOf(order)+". On it.";
@@ -86,7 +86,7 @@ namespace EMS.Training
         void LateUpdate()
         {
             if(!owner||!body)return;
-            var p=owner.patient;bool available=owner.Calibrated&&!owner.Placement.Editing;
+            var p=owner.patient;bool available=owner.Calibrated&&!owner.Placement.Editing&&owner.Case.Dock3.Bedside;
             body.gameObject.SetActive(available);
             if(encounter!=owner.Case.EncounterNumber){ReleasePad();encounter=owner.Case.EncounterNumber;Order=EMSOrder.None;Reports=0;LastReport="";Message="Partner standing by.";side=0;}
             if(!available)return;
@@ -102,11 +102,11 @@ namespace EMS.Training
             spine.rotation=Quaternion.AngleAxis(48*effort,body.right)*spine.rotation;
             head.rotation=Quaternion.AngleAxis(7+7*Mathf.Sin(owner.Case.Elapsed*.7f)+(Order==EMSOrder.Breathing?12:0),body.right)*head.rotation;
             if(Order==EMSOrder.None)return;
-            if(Order==EMSOrder.Breathing){if(activeTime>=8)Report($"Respirations {owner.Case.Respirations} per minute.");return;}
+            if(Order==EMSOrder.Breathing){if(activeTime>=8){owner.Case.Dock3.Reassess();Report($"Respirations {owner.Case.Respirations} per minute.");}return;}
             if(Order==EMSOrder.Pulse){
                 var site=pulseWrist.position+p.up*.021f;PointHand(site);
                 if(Vector3.Distance(wrist.position,site)<.075f)observed+=dt;
-                if(observed>=3)Report($"Pulse {owner.Case.Pulse} per minute.");
+                if(observed>=3){owner.Case.Dock3.Reassess();Report($"Pulse {owner.Case.Pulse} per minute.");}
                 else if(activeTime>12)Report("I couldn't reach the wrist for a pulse.");
                 return;
             }

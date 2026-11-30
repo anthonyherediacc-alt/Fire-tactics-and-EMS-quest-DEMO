@@ -108,7 +108,7 @@ namespace EMS.Training
             Case.Act(a);
             if(Case.Complete){ShowPage(3);ExportReport();}
         }
-        public void NewEncounter(Encounter e) {Case.Reset(e);patient.GetComponent<EMSPatientHandling>()?.ClearPose();patient.GetComponent<EMSPatientRigMotion>()?.ResetPlayback();SceneCleared=false;ShowPage(0);}
+        public void NewEncounter(Encounter e, Dock3Mode mode = Dock3Mode.Practice) {Case.Reset(e,mode);patient.GetComponent<EMSPatientHandling>()?.ClearPose();patient.GetComponent<EMSPatientRigMotion>()?.ResetPlayback();SceneCleared=false;ShowPage(0);}
         public void MoveWound(float x)
         {
             if(Case.Running)return;

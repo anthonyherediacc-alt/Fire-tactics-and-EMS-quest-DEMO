@@ -13,8 +13,26 @@ namespace EMS.Training
         readonly int[] leftBlink,rightBlink;
         readonly EMSTrainingController owner;
         EMSPatientHandling handling;
-        float previous=-1,energy,velocity;
-        public float Recoil {get;private set;}
+        float previous=-1;
+        readonly float elbowRate, headRate;
+        JointResponse trunkResponse, headResponse, elbowResponse;
+        public float Recoil => Mathf.Clamp01(trunkResponse.Position);
+
+        // Closed-form critical damping keeps pose and angular velocity continuous as the motor target changes.
+        struct JointResponse
+        {
+            public float Position;
+            float velocity;
+            public void Step(float target,float rate,float dt,bool reset)
+            {
+                if(reset){Position=target;velocity=0;return;}
+                float displacement=Position-target;
+                float slope=velocity+rate*displacement;
+                float attenuation=Mathf.Exp(-rate*dt);
+                Position=target+(displacement+slope*dt)*attenuation;
+                velocity=(velocity-rate*slope*dt)*attenuation;
+            }
+        }
         public bool Ready=>joints!=null;
         public EMSProceduralDistress(Transform body,Transform rig)
         {
@@ -25,6 +43,13 @@ namespace EMS.Training
             lowerChest=Bone("spine04");chest=Bone("spine02");neck=Bone("neck02");head=Bone("head");
             freeShoulder=Bone("upperarm01.R");freeElbow=Bone("lowerarm01.R");freeWrist=Bone("wrist.R");guardShoulder=Bone("upperarm01.L");
             if(!lowerChest||!chest||!neck||!head||!freeShoulder||!freeElbow||!freeWrist||!guardShoulder)return;
+            // Effective simulation masses and restoring stiffnesses. Calculate inertia using this rig's dimensions.
+            float forearmLength=Mathf.Clamp(Vector3.Distance(freeElbow.position,freeWrist.position),.20f,.35f);
+            float forearmInertia=1.2f*forearmLength*forearmLength/3f;
+            elbowRate=Mathf.Sqrt(28f/forearmInertia);
+            float headLever=Mathf.Clamp(Vector3.Distance(neck.position,head.position),.09f,.16f);
+            float headInertia=4.5f*(.4f*.09f*.09f+headLever*headLever);
+            headRate=Mathf.Sqrt(29f/headInertia);
             var curl=new List<Transform>();
             foreach(var finger in all)if(finger.name.StartsWith("finger")&&finger.name.EndsWith(".L")&&(finger.name.Contains("-1.")||finger.name.Contains("-2.")))curl.Add(finger);
             fingers=curl.ToArray();
@@ -34,7 +59,7 @@ namespace EMS.Training
             leftBlink=new int[lids.Length];rightBlink=new int[lids.Length];for(int i=0;i<lids.Length;i++){leftBlink[i]=lids[i].sharedMesh.GetBlendShapeIndex("eyeBlinkLeft");rightBlink[i]=lids[i].sharedMesh.GetBlendShapeIndex("eyeBlinkRight");}
         }
         static float Bell(float phase,float center,float width){float x=Mathf.Abs(phase-center)/width;return x<1?1-Mathf.SmoothStep(0,1,x):0;}
-        public void Reset(){previous=-1;Recoil=energy=velocity=0;}
+        public void Reset(){previous=-1;trunkResponse=default;headResponse=default;elbowResponse=default;}
         public void Apply(float time,float responsive,float stimulus,bool supported)
         {
             if(!handling)handling=patient.GetComponent<EMSPatientHandling>();
@@ -47,11 +72,14 @@ namespace EMS.Training
             float alarm=Bell(phase,.34f,.095f)*(.44f+.16f*Mathf.Sin(.41f*t+seed));
             float target=distress*Mathf.Clamp01(alarm+stimulus);
             float dt=t-previous;
-            // Exact critically damped response to a new target, faster in withdrawal than recovery.
-            if(previous<0||dt<0||dt>.35f){energy=target;velocity=0;}
-            else{float w=target>energy?25f:7.8f,offset=energy-target,q=velocity+w*offset,decay=Mathf.Exp(-w*dt);
-                energy=target+(offset+q*dt)*decay;velocity=(velocity-w*q*dt)*decay;}
-            previous=t;Recoil=Mathf.Clamp01(energy);
+            bool reset=previous<0||dt<0||dt>.35f;
+            bool armHeld=handling&&handling.IsPosed(freeElbow);
+            trunkResponse.Step(target,target>trunkResponse.Position?25f:7.8f,dt,reset);
+            float headTarget=supported?0:target;
+            float armTarget=supported||armHeld?0:target;
+            headResponse.Step(headTarget,headRate*(headTarget>headResponse.Position?1f:.46f),dt,reset||supported);
+            elbowResponse.Step(armTarget,elbowRate*(armTarget>elbowResponse.Position?1f:.42f),dt,reset||armHeld||supported);
+            previous=t;
             float rate=owner?owner.Case.Respirations:26;
             float breath=.5f-.5f*Mathf.Cos(2*Mathf.PI*(rate/60*t+.025f*Mathf.Sin(2.2f*t+seed)));
             float brace=supported?0:1;
@@ -59,10 +87,10 @@ namespace EMS.Training
             lowerChest.rotation=Quaternion.AngleAxis(-1.1f*breath*responsive-5.5f*snap,patient.right)*lowerChest.rotation;
             chest.rotation=Quaternion.AngleAxis(-1.6f*breath*responsive-11f*snap,patient.right)*Quaternion.AngleAxis(5*snap,patient.forward)*chest.rotation;
             neck.rotation=Quaternion.AngleAxis(-3.5f*breath*responsive-11*snap,patient.right)*neck.rotation;
-            head.rotation=Quaternion.AngleAxis((3.6f*responsive+.8f)*Mathf.Sin(.92f*t+seed)*(1-.8f*(1-brace))+19*snap,patient.forward)*head.rotation;
-            if(brace>.01f&&(!handling||!handling.IsPosed(freeElbow))){
+            head.rotation=Quaternion.AngleAxis((3.6f*responsive+.8f)*Mathf.Sin(.92f*t+seed)*(1-.8f*(1-brace))+19*headResponse.Position,patient.forward)*head.rotation;
+            if(brace>.01f&&!armHeld){
                 var axis=Vector3.Cross(freeWrist.position-freeElbow.position,patient.up);
-                freeElbow.rotation=Quaternion.AngleAxis(16*distress+34*snap,axis)*freeElbow.rotation;
+                freeElbow.rotation=Quaternion.AngleAxis(16*distress+34*elbowResponse.Position,axis)*freeElbow.rotation;
                 freeShoulder.rotation=Quaternion.AngleAxis(6*snap,patient.forward)*freeShoulder.rotation;
             }
             if(!handling||!handling.IsPosed(guardShoulder)){
