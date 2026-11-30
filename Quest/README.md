@@ -1,5 +1,7 @@
 # EMS Quest training prototype
 
+The [Engine 3 and Medic 3 dual-role guide](Docs/Station-3-dual-role.md) describes both starts, the rescue-sheet interaction, and case metrics.
+
 Open this folder as a Unity project with **Unity 6000.6.6f1** and Android Build Support, SDK, NDK and OpenJDK installed. Clone with Git LFS and run `git lfs pull` before opening the project. Open `Assets/EMS/Scenes/EMS_Quest_Training.unity`. For the Quest 3 / 3S APK, select Android in Build Profiles, include that scene, and choose Build. The project contains the local AprilTag package referenced by the manifest.
 
 For the combined Fire and EMS class demo, see the [Station 3 setup and accessibility guide](Docs/Release-0.16.0.md).
@@ -8,7 +10,7 @@ The virtual patient is the default practice mode. Place the patient on the floor
 
 The reservoir oxygen mask and the self-inflating bag-valve mask are separate props. Hold the bag-valve mask over the face and squeeze its bulb with the other hand. The case review distinguishes squeezes followed by simulated chest rise from those with little or no rise. Controller and hand pose are inputs to the fictional case. The prototype does not measure delivered volume, clinical effectiveness or proficiency.
 
-Project assets and third-party notices are under `Assets/StreamingAssets`. Release 0.16.0 targets Android ARM64. Physical Quest hand tracking, occlusion and clinical acceptance remain to be evaluated in person.
+Project assets and third-party notices are under `Assets/StreamingAssets`. Release 0.17.0 targets Android ARM64. Physical Quest hand tracking, occlusion and clinical acceptance remain to be evaluated in person.
 
 
 The responsive fracture patient guards his injured left leg. About ten seconds into a fresh encounter he braces on his right hand, turns, retches, and lowers himself. Pause and reset follow the scenario clock. The timing and performance are authored for this specific case.

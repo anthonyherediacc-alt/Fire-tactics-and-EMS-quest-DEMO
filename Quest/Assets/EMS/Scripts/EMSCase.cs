@@ -35,6 +35,14 @@ namespace EMS.Training
         public string sessionId,activeEncounter,scenarioProfile,scenarioReviewStatus;
         public int activeEncounterNumber;
         public ScenarioSettings settings;public List<LogEntry> entries;public List<ObservationSnapshot> observations;
+        public StationExerciseMetrics stationMetrics;
+    }
+    [Serializable] public sealed class StationExerciseMetrics
+    {
+        public string evidenceType = "Authored exercise metrics; survival score reflects simulated exposure";
+        public float responseSeconds;
+        public int safetyChecksCompleted, patientSurvivalScore;
+        public bool incidentStabilized;
     }
     public sealed class EMSCase
     {
@@ -182,8 +190,21 @@ namespace EMS.Training
         }
         public CaseReport CreateReport(string applicationVersion)
         {
+            StationExerciseMetrics stationMetrics = null;
+            if (Dock3.Active && Dock3.Flow.Definition != null)
+            {
+                var snapshot = Dock3.Flow.Snapshot();
+                stationMetrics = new StationExerciseMetrics
+                {
+                    responseSeconds = snapshot.ResponseSeconds,
+                    safetyChecksCompleted = snapshot.SafetyChecksCompleted,
+                    patientSurvivalScore = snapshot.PatientSurvivalScore,
+                    incidentStabilized = snapshot.Stabilized
+                };
+            }
             return new CaseReport{applicationVersion=applicationVersion,createdUtc=DateTime.UtcNow.ToString("O"),sessionId=SessionId,activeEncounter=Encounter.ToString(),activeEncounterNumber=EncounterNumber,
                 scenario=Dock3.Active?"Station 3 crash":"GSW-01",scenarioProfile=Dock3.Active?"Station 3 vehicle crash":Profile?Profile.name:"Built-in authored case",scenarioReviewStatus=Profile?Profile.reviewStatus:"Authored demonstration; instructor review pending.",
+                stationMetrics=stationMetrics,
                 settings=new ScenarioSettings{timeToCritical=Settings.timeToCritical,distractionAt=Settings.distractionAt,deteriorationAt=Settings.deteriorationAt,reassessmentAt=Settings.reassessmentAt,distractions=Settings.distractions,timedEvents=Settings.timedEvents},
                 entries=new List<LogEntry>(Log),observations=new List<ObservationSnapshot>(Observations)};
         }

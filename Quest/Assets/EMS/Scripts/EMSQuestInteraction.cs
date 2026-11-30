@@ -66,6 +66,19 @@ namespace EMS.Training
         public string StationSprayInstruction=>toggleSpray?"Press the trigger to toggle the water stream.":"Hold the trigger and sweep the burning areas.";
         public string StationVignetteLabel=>vignetteLevel==2?"Motion vignette · Strong":vignetteLevel==1?"Motion vignette · Mild":"Motion vignette · Off";
 
+        public void ConfirmStationChoice()
+        {
+            if(placementHand!=null && Tracked(placementHand))PulseStationHand(placementHand);
+        }
+
+        void PulseStationHand(Hand hand)
+        {
+            if(hand.optical.Optical)return;
+            var node=hand==hands[0] ? UnityEngine.XR.XRNode.RightHand : UnityEngine.XR.XRNode.LeftHand;
+            var device=UnityEngine.XR.InputDevices.GetDeviceAtXRNode(node);
+            if(device.isValid)device.SendHapticImpulse(0,stationControls.NozzleContactPulse,stationControls.NozzlePulseSeconds);
+        }
+
         public void SwapStationSticks()
         {
             swappedSticks=!swappedSticks;
@@ -221,6 +234,7 @@ namespace EMS.Training
                 hand.direct.enabled=directAllowed&&hand.directReady;
                 if(!tracked||!HasFocus)
                 {
+                    if(owner.VictimHandoff)owner.VictimHandoff.LoseHand(hand.grip.transform);
                     if(latchedNozzle==hand)latchedNozzle=null;
                     if(contactingNozzle==hand)contactingNozzle=null;
                     hand.patientPress=false;
@@ -251,6 +265,13 @@ namespace EMS.Training
                     owner.Placement.PreviewRay(ray);
                     if(owner.Placement.CanPlace){owner.Placement.Confirm();BlockInput();return;}
                     hand.patientPress=false;continue;
+                }
+                if(owner.VictimHandoff && owner.VictimHandoff.DriveHand(hand.grip.transform,
+                    !overUI&&hand.GripDown,hand.GripHeld,ray,!overUI&&hand.Aiming&&hand.TriggerDown,hand.TriggerHeld))
+                {
+                    if(hand.GripDown||hand.TriggerDown)PulseStationHand(hand);
+                    hand.patientPress=false;
+                    continue;
                 }
                 if(owner.Case.Dock3.Active && !owner.Case.Dock3.Bedside)
                 {
@@ -288,12 +309,7 @@ namespace EMS.Training
                 return;
             }
             if(!owner.DockFire.Spray(ray,out bool contact))return;
-            if(contact && contactingNozzle!=hand && !hand.optical.Optical)
-            {
-                var node=hand==hands[0] ? UnityEngine.XR.XRNode.RightHand : UnityEngine.XR.XRNode.LeftHand;
-                var device=UnityEngine.XR.InputDevices.GetDeviceAtXRNode(node);
-                if(device.isValid)device.SendHapticImpulse(0,stationControls.NozzleContactPulse,stationControls.NozzlePulseSeconds);
-            }
+            if(contact && contactingNozzle!=hand)PulseStationHand(hand);
             contactingNozzle=contact ? hand : null;
         }
         bool Tracked(Hand hand)

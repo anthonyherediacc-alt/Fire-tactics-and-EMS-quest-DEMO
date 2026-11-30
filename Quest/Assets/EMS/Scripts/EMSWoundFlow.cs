@@ -32,7 +32,7 @@ namespace EMS.Training
         public int Falling {get;private set;}
         public int Deposits=>usedPatches;
         public Vector3 Outlet=>wound.TransformPoint(outlet);
-        public Vector3 FirstDeposit=>usedPatches>0?patient.TransformPoint(patches[0].Point):Vector3.zero;
+        public Vector3 FirstDeposit=>usedPatches>0?root.TransformPoint(patches[0].Point):Vector3.zero;
         public void Initialize(EMSTrainingController c)
         {
             owner=c;patient=c.patient;wound=c.wound;
@@ -79,6 +79,13 @@ namespace EMS.Training
             if(encounter!=owner.Case.EncounterNumber){encounter=owner.Case.EncounterNumber;Clear();}
             bool visible=owner.Calibrated&&!owner.Placement.Editing&&owner.Case.Encounter==Encounter.AcuteTrauma;
             root.gameObject.SetActive(visible);if(!visible||!owner.Case.Running||owner.Case.Complete)return;
+            // The outlet follows the thigh. Airborne samples and deposited blood keep their floor frame.
+            if(owner.VictimHandoff && owner.VictimHandoff.SceneLocked)
+            {
+                Pose origin=owner.IncidentOrigin;
+                root.SetPositionAndRotation(origin.position,origin.rotation);
+            }
+            else root.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
             var course=owner.Case.Trauma;
             bool covered=owner.QuestTools.Physical.RestingDressing;
             float target=course.BleedingStopped||owner.Case.BleedingControlled?0:course.Pressure?.15f:covered?.32f:1;
@@ -104,8 +111,8 @@ namespace EMS.Training
                 trail[k]=d;
             }
             if(renderFlow<.025f||target==0)return;
-            Vector3 origin=patient.InverseTransformPoint(Outlet);
-            Vector3 outward=patient.InverseTransformDirection(wound.right),normal=patient.InverseTransformDirection(wound.up),along=patient.InverseTransformDirection(wound.forward);
+            Vector3 origin=root.InverseTransformPoint(Outlet);
+            Vector3 outward=root.InverseTransformDirection(wound.right),normal=root.InverseTransformDirection(wound.up),along=root.InverseTransformDirection(wound.forward);
             float pulse=beat<.34f?Mathf.Pow(Mathf.Sin(Mathf.PI*beat/.34f),.72f):0;
             float power=covered?0:pulse*renderFlow;
             // Slow leakage rolls over the downslope edge. A pulse carries the stream out and then down.

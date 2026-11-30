@@ -63,7 +63,7 @@ namespace EMS.Training
         void Build()
         {
             dock = new GameObject("Dock 3 freight").transform;
-            dock.SetPositionAndRotation(owner.patient.position,owner.patient.rotation);
+            dock.SetPositionAndRotation(owner.IncidentOrigin.position,owner.IncidentOrigin.rotation);
             var freightAsset = Resources.Load<GameObject>("Dock3Freight");
             var freightColor = Resources.Load<Texture2D>("Dock3FreightColor");
             cardboard = Surface("Kraft freight",new Color32(217,217,217,255));
@@ -115,6 +115,7 @@ namespace EMS.Training
             stream.startWidth=.013f;stream.endWidth=.045f;stream.numCapVertices=2;stream.enabled=false;
             stream.shadowCastingMode=ShadowCastingMode.Off;
             nozzle = new GameObject("Hand nozzle").transform; nozzle.SetParent(dock,false);
+            nozzle.gameObject.AddComponent<StationRoleCue>().Role=ScenarioRoleVisibility.FireInteractable;
             var rubber=Surface("Nozzle grip",new Color32(43,49,50,255));
             var alloy=Surface("Nozzle alloy",new Color32(147,155,153,255));
             var stripe=Surface("Control collar",new Color32(197,110,33,255));
@@ -174,7 +175,7 @@ namespace EMS.Training
             if (!visible) { if (dock) dock.gameObject.SetActive(false); return; }
             if (!dock) Build();
             dock.gameObject.SetActive(true);
-            dock.SetPositionAndRotation(owner.patient.position,owner.patient.rotation);
+            dock.SetPositionAndRotation(owner.IncidentOrigin.position,owner.IncidentOrigin.rotation);
             var mission=owner.Case.Dock3;
             if(!mission.AtIncident)
             {

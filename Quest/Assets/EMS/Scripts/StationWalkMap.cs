@@ -29,6 +29,8 @@ namespace EMS.Training
             return new StationWalkMap(reader);
         }
 
+        internal bool IsOpen(Vector3 point)=>Region(point)!=Blocked;
+
         byte Region(Vector3 p)
         {
             int x=Mathf.RoundToInt((p.x-origin.x)/metresPerCell);

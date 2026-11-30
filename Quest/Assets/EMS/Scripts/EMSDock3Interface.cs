@@ -31,9 +31,16 @@ namespace EMS.Training
             var source = Resources.Load<TextAsset>("Station3Mission");
             if (!ResponseMissionDefinition.TryRead(source.text, out var definition, out string issue))
                 throw new System.InvalidOperationException(issue);
+            var roleSource = Resources.Load<TextAsset>("Station3RoleFlow");
+            if (!roleSource)
+                throw new System.InvalidOperationException("Station 3 role flow is missing.");
+            if (!MissionFlowDefinition.TryRead(roleSource.text, out var roleFlow, out string roleIssue))
+                throw new System.InvalidOperationException(roleIssue);
             Case.Dock3.Definition = definition;
+            Case.Dock3.RoleFlowDefinition = roleFlow;
             Approach = gameObject.AddComponent<Dock3Approach>();
             Approach.Initialize(this);
+            InitializeVictimHandoff();
             gameObject.AddComponent<StationBurnPresentation>().Initialize(this);
             DockFire = gameObject.AddComponent<Dock3FireField>();
             DockFire.Initialize(this);
@@ -58,29 +65,31 @@ namespace EMS.Training
             missionTitle = DemoLabel("Incident title", card, "", 22, 37, 548, 39, 30, StationText);
             missionTitle.fontStyle = FontStyles.Bold;
             missionTitle.textWrappingMode = TextWrappingModes.NoWrap;
-            missionBrief = DemoLabel("Incident message", card, "", 22, 83, 548, 70, 20, StationMuted);
+            missionBrief = DemoLabel("Incident message", card, "", 22, 83, 548, 46, 20, StationMuted);
             missionGuide = DemoLabel("Station controls", card, "", 22, 137, 548, 24, 17, StationMuted);
 
             choices = Rect("Crew choices", card, 0, 0, 592, 334).gameObject;
             StationButton("Start combined", choices.transform, "New mission · play both roles", 22, 166, 548, 52,
                 () => StartDock3(Dock3Mode.Combined), StationAmber);
-            StationButton("Start Fire", choices.transform, "Fire only", 22, 228, 268, 46,
+            StationButton("Start Fire", choices.transform, "Fire only · " + roleFlow.fire.callSign, 22, 228, 268, 46,
                 () => StartDock3(Dock3Mode.FireOnly), StationControl);
-            StationButton("Start EMS", choices.transform, "EMS only", 302, 228, 268, 46,
+            StationButton("Start EMS", choices.transform, "EMS only · " + roleFlow.ems.callSign, 302, 228, 268, 46,
                 () => StartDock3(Dock3Mode.EMSOnly), StationControl);
             crewChoices = choices.GetComponentsInChildren<Button>();
 
             liveMission = Rect("Incident actions", card, 0, 0, 592, 334).gameObject;
-            handoff = StationButton("Incident handoff", liveMission.transform, "Give handoff", 22, 166, 548, 52,
+            handoff = StationButton("Incident handoff", liveMission.transform, "Give handoff", 22, 221, 548, 48,
                 GiveDock3Handoff, StationAmber);
             handoffLabel = handoff.GetComponentInChildren<TextMeshProUGUI>();
-            roleSwitch = StationButton("Change lead", liveMission.transform, "Switch to EMS", 22, 166, 548, 52,
+            roleSwitch = StationButton("Change lead", liveMission.transform, "Switch to EMS", 22, 221, 548, 48,
                 ChangeDock3Lead, StationAmber);
             switchLabel = roleSwitch.GetComponentInChildren<TextMeshProUGUI>();
+            BuildStationTactics();
 
             StationButton("Close mission", card, "Back", 22, 282, 100, 42, () =>
             {
                 if (missionAccess.activeSelf) missionAccess.SetActive(false);
+                else if (reviewingStationDebrief) reviewingStationDebrief = false;
                 else missionDrawer.SetActive(false);
             }, StationControl);
             showMissionAccess = StationButton("Mission accessibility", card, "Accessibility", 134, 282, 165, 42,
@@ -162,6 +171,7 @@ namespace EMS.Training
                 return;
             }
             missionAccess.SetActive(false);
+            reviewingStationDebrief = false;
             missionDrawer.SetActive(!missionDrawer.activeSelf);
             RefreshDock3Controls();
         }
@@ -173,6 +183,7 @@ namespace EMS.Training
             NewEncounter(Encounter.AcuteTrauma, mode);
             if (QuestTools.ReviewOpen) QuestTools.SetReview(false);
             missionAccess.SetActive(false);
+            reviewingStationDebrief = false;
             missionDrawer.SetActive(false);
             StartDemoEncounter();
         }
@@ -187,7 +198,11 @@ namespace EMS.Training
         void GiveDock3Handoff()
         {
             var mission = Case.Dock3;
-            if (mission.Lead == Dock3Role.Fire) mission.ReleasePatient();
+            if (mission.CanTransferVictim && VictimHandoff)
+            {
+                if (!VictimHandoff.AssistTransfer()) return;
+            }
+            else if (mission.Lead == Dock3Role.Fire) mission.ReleasePatient();
             else mission.Finish();
             missionDrawer.SetActive(false);
         }
@@ -201,6 +216,7 @@ namespace EMS.Training
                 reportedEncounter = Case.EncounterNumber;
                 ExportReport();
                 missionAccess.SetActive(false);
+                reviewingStationDebrief = false;
                 missionDrawer.SetActive(true);
             }
 
@@ -228,6 +244,7 @@ namespace EMS.Training
             }
 
             fireDispatch.SetActive(compact);
+            tacticalEntry.gameObject.SetActive(compact);
             demoReadings.gameObject.SetActive(!compact && !drawerOpen);
             missionEntry.gameObject.SetActive(!liveDrawer);
             demoButton.gameObject.SetActive(!drawerOpen || liveDrawer);
@@ -239,15 +256,19 @@ namespace EMS.Training
 
             bool accessibility = missionAccess.activeSelf;
             bool starting = !mission.Active || Case.Complete;
+            bool reviewDecision = Case.Complete && reviewingStationDebrief;
             missionEyebrow.gameObject.SetActive(!accessibility);
             missionTitle.gameObject.SetActive(!accessibility);
             missionBrief.gameObject.SetActive(!accessibility);
             bool showGuide = !accessibility && !mission.Active && Calibrated && PracticeEnvironment.FullSizeSelected;
+            bool showMetrics = !accessibility && mission.Active && Case.Complete && !reviewDecision;
             missionGuide.gameObject.SetActive(showGuide);
             if (showGuide) missionGuide.text = QuestControls.StationSticksLabel;
+            stationMetrics.gameObject.SetActive(showMetrics);
+            if (showMetrics) RefreshStationMetrics(mission);
             showMissionAccess.gameObject.SetActive(!accessibility);
-            choices.SetActive(!accessibility && starting);
-            liveMission.SetActive(!accessibility && !starting);
+            choices.SetActive(!accessibility && starting && !reviewDecision);
+            liveMission.SetActive(!accessibility && (!starting || reviewDecision));
             leave.gameObject.SetActive(!accessibility && mission.Active && (!Case.Running || Case.Complete));
             siteView.gameObject.SetActive(!accessibility && !mission.Active);
             if (accessibility)
@@ -259,23 +280,42 @@ namespace EMS.Training
             siteViewLabel.text = PracticeEnvironment.Transitioning ? "Entering scene..." :
                 PracticeEnvironment.FullSizeSelected ? "Use passthrough" : "Full-size gas station";
             missionEyebrow.text = Case.Complete && mission.Active ? "RESPONSE COMPLETE" :
-                !mission.Active ? "DISPATCH" : mission.Lead == Dock3Role.Fire ? "FIRE CREW" : "EMS CREW";
+                !mission.Active ? "DISPATCH" : StationRolePhase(mission);
             missionTitle.text = Case.Complete && mission.Active ? "Station 3 debrief" : mission.Definition.title;
+            if (reviewDecision)
+            {
+                missionBrief.text = "Choose a debrief focus for this completed incident.";
+                handoff.gameObject.SetActive(false);
+                roleSwitch.gameObject.SetActive(false);
+                RefreshStationTactics(mission);
+                return;
+            }
             if (starting)
             {
                 missionBrief.text = !Calibrated ? "Place the patient, then select a crew." :
                     mission.Outcome != null ? mission.Outcome + "\n" + mission.HandoffSummary : mission.Definition.dispatch;
                 foreach (var button in crewChoices)
                     button.interactable = Calibrated && !Placement.Editing && !PracticeEnvironment.Transitioning;
+                debriefReviewButton.gameObject.SetActive(Case.Complete);
+                var combinedRect = (RectTransform)crewChoices[0].transform;
+                float combinedWidth = Case.Complete ? 268 : 548;
+                if (combinedRect.sizeDelta.x != combinedWidth)
+                    LayoutMissionButton(crewChoices[0], 22, 166, combinedWidth, 52);
+                crewChoices[0].GetComponentInChildren<TextMeshProUGUI>(true).text = Case.Complete ? "Replay both roles" : "New mission · play both roles";
                 return;
             }
 
             missionBrief.text = mission.Released && mission.Bedside && !Case.Trauma.BleedingStopped ?
                 mission.Definition.handoff : mission.Objective;
-            bool canHandoff = mission.Lead == Dock3Role.Fire ? mission.AtIncident && mission.FireOut && !mission.Released : mission.Ready;
-            handoffLabel.text = mission.Lead == Dock3Role.Fire ?
+            RefreshStationTactics(mission);
+            bool transferring = VictimHandoff && VictimHandoff.Carrying;
+            bool canTransfer = mission.CanTransferVictim && !transferring;
+            bool canHandoff = canTransfer || (mission.Lead == Dock3Role.Fire
+                ? mission.AtIncident && mission.FireOut && !mission.Released && !VictimHandoff : mission.Ready);
+            handoffLabel.text = transferring ? "Patient transfer in progress" :
+                canTransfer ? "Assist transfer to triage" : mission.Lead == Dock3Role.Fire ?
                 mission.Released ? "Handoff given" : canHandoff ? "Release patient to EMS" : "Handoff after suppression" :
-                canHandoff ? "Hand off for transport" : "Handoff after transport request";
+                canHandoff ? "Hand off for transport" : !mission.Released ? "Waiting for safe transfer" : "Handoff after transport request";
             handoff.interactable = Case.Running && canHandoff;
             roleSwitch.gameObject.SetActive(mission.CanSwitch);
             roleSwitch.interactable = Case.Running;
@@ -297,18 +337,24 @@ namespace EMS.Training
 
         void RefreshFireResponse(Dock3Incident mission)
         {
-            dispatchStatus.text = Case.Running ? "FIRE CREW" : "FIRE CREW  ·  PAUSED";
+            string role = mission.Lead == Dock3Role.Fire ? "FIRE CREW" : "EMS CREW";
+            dispatchStatus.text = Case.Running ? role : role + "  ·  PAUSED";
             dispatchTitle.text = !mission.AtIncident ? mission.Definition.route[mission.RouteStop].label :
+                mission.Lead == Dock3Role.EMS && !mission.Bedside ? "Ambulance staging" :
                 !mission.FireOut ? "Vehicle fire" :
+                VictimHandoff && VictimHandoff.Carrying ? "Moving patient to triage" :
+                mission.CanTransferVictim ? "Move driver to triage" :
                 mission.Released ? "Patient released" : "Fire under control";
             dispatchObjective.text = !Case.Running ? "Resume when ready." :
-                mission.AtIncident && !mission.FireOut && !QuestControls.BareHandsActive ?
-                QuestControls.StationSprayInstruction : mission.Objective;
+                mission.AtIncident && !mission.FireOut && mission.Lead == Dock3Role.Fire && !QuestControls.BareHandsActive ?
+                QuestControls.StationSprayInstruction :
+                VictimHandoff && (VictimHandoff.CanTransfer || VictimHandoff.Carrying) ? VictimHandoff.Hint : mission.Objective;
         }
 
         void PlaceResponsePanel(Dock3Incident mission)
         {
-            bool virtualApproach = mission.Active && !mission.AtIncident && Approach.Immersive;
+            bool virtualApproach = mission.Active && !mission.Bedside && Approach.Immersive &&
+                (!mission.AtIncident || mission.Lead == Dock3Role.EMS);
             if (!virtualApproach)
             {
                 if (responsePanelEncounter >= 0 && Calibrated && !Placement.Editing)

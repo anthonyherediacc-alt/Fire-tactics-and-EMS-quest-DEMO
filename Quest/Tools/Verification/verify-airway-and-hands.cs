@@ -71,18 +71,28 @@ try{
  Check(bvm.Compression>.7f&&bvm.Rise<.02f,"Squeezing in free air collapses the bag without chest rise");
  Check(right.hasSelection&&!left.hasSelection,"Supporting hand keeps the mask while the opposite hand squeezes the bulb");
  lc=0;await Wait(520);Check(bvm.WithoutRise==1&&bvm.Compression<.05f,"Releasing the bulb refills it and records one missed stroke");
- var face=EMS.Training.EMSTreatmentFit.FacePose(head);rp=new Pose(face.position+face.rotation*Vector3.up*.23f,face.rotation);await Wait(600);
- rp.position=face.position+face.rotation*Vector3.up*.014f;await Wait(520);
- lp=new Pose(bvm.Bulb.position,rp.rotation);await Wait(240);
+ async System.Threading.Tasks.Task FollowFace(float seconds, float separation, bool followBulb)
+ {
+   float deadline=Time.realtimeSinceStartup+seconds;
+   do {
+     await UnityEngine.Awaitable.NextFrameAsync();
+     var fitted=EMS.Training.EMSTreatmentFit.FacePose(head);
+     rp=new Pose(fitted.position+fitted.rotation*Vector3.up*separation,fitted.rotation);
+     if(followBulb)lp=new Pose(bvm.Bulb.position,rp.rotation);
+   }while(Time.realtimeSinceStartup<deadline);
+ }
+ await FollowFace(.60f,.23f,false);
+ await FollowFace(.76f,.014f,true);
+ var face=EMS.Training.EMSTreatmentFit.FacePose(head);
  Check(bvm.Contact>.55f,"Mask at face registers aligned contact, contact="+bvm.Contact+" delta="+(tool.transform.position-face.position));
  Capture("Bag at face",Vector3.Lerp(face.position,bvm.Bulb.position,.4f));
- float maxRise=0;for(int i=1;i<=6;i++){lc=i/6f;await Wait(55);maxRise=Mathf.Max(maxRise,bvm.Rise);}
+ float maxRise=0;for(int i=1;i<=6;i++){lc=i/6f;await FollowFace(.055f,.014f,true);maxRise=Mathf.Max(maxRise,bvm.Rise);}
  Capture("Bag squeezed",Vector3.Lerp(face.position,bvm.Bulb.position,.4f));
  var skin=c.patient.GetComponentsInChildren<SkinnedMeshRenderer>().First(x=>x.name=="outfit_top");
  int shape=skin.sharedMesh.GetBlendShapeIndex("Bag-mask chest rise");
  Check(maxRise>.40f&&shape>=0&&skin.GetBlendShapeWeight(shape)>12,"Aligned optical squeeze lifts rendered shirt proportionally; rise="+maxRise);
  if(shape>=0){float weight=skin.GetBlendShapeWeight(shape);var raised=Bake(skin);skin.SetBlendShapeWeight(shape,0);var flat=Bake(skin);skin.SetBlendShapeWeight(shape,weight);Check(raised.Zip(flat,(a,b)=>Vector3.Dot(a-b,c.patient.up)).Max()>.006f,"Actual garment vertices lift over the chest");}
- lc=0;await Wait(700);Check(bvm.WithRise==1&&bvm.WithoutRise==1,"One squeeze and refill creates one debrief entry per attempt; "+bvm.WithRise+"/"+bvm.WithoutRise);
+ lc=0;await FollowFace(.70f,.014f,true);Check(bvm.WithRise==1&&bvm.WithoutRise==1,"One squeeze and refill creates one debrief entry per attempt; "+bvm.WithRise+"/"+bvm.WithoutRise);
  pinch=0;await Wait(200);c.Case.Pause();await Wait(180);Check(bvm.Rise==0&&bvm.Compression==0,"Pause clears chest response and bag deformation");
  c.Case.Start();await Wait(180);var review=c.QuestTools.Palette.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(b=>b.GetComponentsInChildren<TMPro.TMP_Text>(true).Any(t=>t.text.Contains("Pause & review")));
  var rect=(RectTransform)review.transform;var pos=rect.TransformPoint(rect.rect.center);var normal=rect.forward;

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "missionId": "station3.vehicle-crash",
+  "fire": {
+    "id": "Fire",
+    "callSign": "Engine 3",
+    "briefing": "Stage by the engine in the forecourt. Read the incident, then follow the service-side approach.",
+    "stageAnchor": "Route_Forecourt",
+    "stageOffset": { "x": 0, "y": 0, "z": 0 },
+    "vehicleOffset": { "x": -0.85, "y": -0.14, "z": 5.2 }
+  },
+  "ems": {
+    "id": "EMS",
+    "callSign": "Medic 3",
+    "briefing": "Stage by the ambulance in the warm zone. Keep the patient route clear while the engine works.",
+    "stageAnchor": "Route_Casualty",
+    "stageOffset": { "x": -3.98, "y": 0, "z": 7.0 },
+    "vehicleOffset": { "x": -2.12, "y": 0, "z": -0.55 }
+  },
+  "emsSizeUpSeconds": 2.5,
+  "aiFireStartsAt": 4,
+  "aiFireWaterRate": 0.44,
+  "aiEmsCareDelay": 3,
+  "aiEmsTransportDelay": 6,
+  "protectedSpreadDelay": 3.25,
+  "reinforcementSeconds": 3,
+  "reinforcementWaterRate": 0.28,
+  "transfer": {
+    "reach": 0.26,
+    "rayReach": 1.95,
+    "rayTolerance": 0.13,
+    "maxCarry": 2.62,
+    "liftLimit": 0.25,
+    "carryDamping": 0.135,
+    "carrySpeed": 1.95,
+    "settleSeconds": 0.44,
+    "returnSeconds": 0.39,
+    "assistSeconds": 1.12,
+    "crewReadySeconds": 1.15,
+    "matOffsets": [
+      { "x": 1.53, "y": 0, "z": 0.42 },
+      { "x": 1.45, "y": 0, "z": 1.0 },
+      { "x": 0.80, "y": 0, "z": 1.63 }
+    ]
+  },
+  "phases": [
+    {
+      "id": "ArrivalSizeUp",
+      "label": "Arrival and size-up",
+      "choices": [
+        { "id": "confirm-perimeter", "label": "Confirm access and perimeter", "feedback": "Access is marked. The crew protects adjacent stock and buys more time at the delivery bay.", "effect": "ProtectExposures", "safetyCheck": true },
+        { "id": "dispatch-location", "label": "Relay location and exposures", "feedback": "Dispatch has the door and hazard location. Adjacent stock can still become involved on the original timeline.", "effect": "None", "safetyCheck": false },
+        { "id": "hold-warm-zone", "label": "Confirm the warm zone", "feedback": "The receiving area is marked and the patient channel stays clear of fire operations.", "effect": "WarmZoneReady", "safetyCheck": true }
+      ]
+    },
+    {
+      "id": "PrimaryObjective",
+      "label": "Primary objective",
+      "choices": [
+        { "id": "clarify-fire-work", "label": "Call out the exposed stock", "feedback": "The supporting crew prioritizes the exposed stock. A player on the hose still chooses where to aim.", "effect": "PrioritizeStock", "safetyCheck": false },
+        { "id": "request-engine-support", "label": "Request fire support", "feedback": "Additional suppression joins after a short dispatch delay. Fire keeps spreading until the lines reach it.", "effect": "RequestSupport", "safetyCheck": false },
+        { "id": "confirm-route", "label": "Confirm a clear transfer route", "feedback": "The crews have a shared route to triage. No additional suppression is assigned.", "effect": "WarmZoneReady", "safetyCheck": true }
+      ]
+    },
+    {
+      "id": "VictimHandoff",
+      "label": "Victim handoff",
+      "choices": [
+        { "id": "readback-scene-status", "label": "Read back the hazard status", "feedback": "Both crews acknowledge the fire status, warm-zone boundary and the patient transfer plan.", "effect": "WarmZoneReady", "safetyCheck": true },
+        { "id": "report-patient-observations", "label": "Report observed findings", "feedback": "The receiving crew has the injuries you reported. Physical placement and patient assessment still happen in the scene.", "effect": "None", "safetyCheck": false }
+      ]
+    },
+    {
+      "id": "IncidentStabilized",
+      "label": "Incident stabilized",
+      "choices": [
+        { "id": "debrief-hazards", "label": "Review hazard checks", "feedback": "Compare the marked hazards and access route with the final fire timeline.", "effect": "None", "safetyCheck": false },
+        { "id": "debrief-patient", "label": "Review the patient handoff", "feedback": "Compare the authored patient condition and observations at transport. The simulation score is an exercise metric.", "effect": "None", "safetyCheck": false }
+      ]
+    }
+  ]
+}

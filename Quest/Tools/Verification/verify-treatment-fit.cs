@@ -23,7 +23,12 @@ async void Verify(){
  Check(mask.Attached&&c.Case.Trauma.Oxygen,"Mask attaches on front-face release");var face=EMS.Training.EMSTreatmentFit.FacePose(head);Check(UnityEngine.Vector3.Distance(mask.transform.position,face.position)<.004f&&UnityEngine.Vector3.Dot(mask.transform.up,(EMS.Training.EMSTreatmentFit.FacePose(head).rotation*UnityEngine.Vector3.up))>.99f,"Mask has fitted surface offset and outward orientation");
  var shell=mask.transform.Find("Transparent facial shell").GetComponent<UnityEngine.Renderer>();Check(shell.sharedMaterial.shader.name=="EMS/EquipmentPolymer"&&shell.sharedMaterial.color.a<.3f,"Mask uses translucent depth-aware shell");Check(!mask.transform.Find("Loose elastic strap").gameObject.activeSelf&&mask.transform.Find("Worn elastic strap").gameObject.activeSelf,"Mask changes to head-wrapping strap");
  Capture("mask-fitted-front",head.position+c.patient.TransformDirection(new UnityEngine.Vector3(.03f,.65f,-.1f)),head.position+c.patient.up*.09f-c.patient.forward*.06f);Capture("mask-fitted-side",head.position+c.patient.TransformDirection(new UnityEngine.Vector3(.45f,.32f,-.25f)),head.position+c.patient.up*.07f-c.patient.forward*.05f);
- var maskOffset=head.InverseTransformPoint(mask.transform.position);await Wait(1000);Check(UnityEngine.Vector3.Distance(maskOffset,head.InverseTransformPoint(mask.transform.position))<.001f,"Applied mask retains head-relative fit during animation");
+ // Both samples must follow the frame's LateUpdate attachment solve.
+ await UnityEngine.Awaitable.EndOfFrameAsync();
+ var maskOffset=head.InverseTransformPoint(mask.transform.position);
+ await Wait(1000);
+ await UnityEngine.Awaitable.EndOfFrameAsync();
+ Check(UnityEngine.Vector3.Distance(maskOffset,head.InverseTransformPoint(mask.transform.position))<.001f,"Applied mask retains head-relative fit during animation");
  var tq=station.Tools.First(t=>t.Kind==EMS.Training.EMSProp.Tourniquet);var hip=c.patient.GetComponentsInChildren<UnityEngine.Transform>().First(t=>t.name=="upperleg01.L");var knee=c.patient.GetComponentsInChildren<UnityEngine.Transform>().First(t=>t.name=="lowerleg01.L");
  UnityEngine.Vector3 Site(){var p=EMS.Training.EMSTreatmentFit.ThighPose(c.patient,c.wound,hip,knee);return p.position+(p.rotation*UnityEngine.Vector3.forward)*.13f;}
  await Grab(tq);await HoldAt(Site,c.patient.rotation,500);h.activateInput.QueueManualState(true,1);await HoldAt(Site,c.patient.rotation,2500,false);Check(tq.Pressed&&!tq.ReadyToSecure,"Holding a trigger on the loose strap cannot tighten it");await Release();

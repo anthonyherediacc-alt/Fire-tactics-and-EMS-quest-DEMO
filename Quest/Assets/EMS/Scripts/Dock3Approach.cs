@@ -11,6 +11,8 @@ namespace EMS.Training
         Transform station, landmark, start, entry, incident;
         TextMeshPro sign;
         Transform[] stops;
+        Transform fireStagingAnchor, emsStagingAnchor;
+        StationRolePresentation staging;
         StationWalkMap walkMap;
         StationArtDirection art;
         StationZoneLighting lighting;
@@ -27,6 +29,8 @@ namespace EMS.Training
         public Pose IncidentPose => new Pose(incident.position,siteRotation);
         public bool Visible => station && station.gameObject.activeSelf;
         public Transform CurrentLandmark => landmark;
+        public bool TransferAreaReady => Visible && owner.Case.Dock3.AtIncident && lastStop==owner.Case.Dock3.RouteStop;
+        public bool TransferFloorOpen(Vector3 world) => !Visible || walkMap==null || walkMap.IsOpen(station.InverseTransformPoint(world));
         public void Initialize(EMSTrainingController c) { owner=c; }
 
         void Build()
@@ -47,6 +51,13 @@ namespace EMS.Training
             }
             walkMap=StationWalkMap.Load(definition.environment);
             var nodes=station.GetComponentsInChildren<Transform>(true);
+            var roleFlow=owner.Case.Dock3.RoleFlowDefinition;
+            if(roleFlow!=null)
+            {
+                fireStagingAnchor=nodes.FirstOrDefault(t=>t.name==roleFlow.fire.stageAnchor);
+                emsStagingAnchor=nodes.FirstOrDefault(t=>t.name==roleFlow.ems.stageAnchor);
+                staging=StationRolePresentation.Apply(station,owner);
+            }
             stops=definition.route.Select(s=>{
                 var marker=new GameObject(s.id).transform;
                 marker.SetParent(nodes.First(t=>t.name==s.anchor),false);
@@ -61,6 +72,18 @@ namespace EMS.Training
             sign.alignment=TextAlignmentOptions.Center;sign.fontSize=2.0f;sign.color=new Color32(255,206,99,255);
             sign.rectTransform.sizeDelta=new Vector2(3.7f,.9f);
             sign.fontStyle=FontStyles.Bold; sign.textWrappingMode=TextWrappingModes.NoWrap;
+        }
+
+        public bool TryRoleStage(PlayerRole role,out Pose pose)
+        {
+            pose=default;
+            var profile=owner.Case.Dock3.RoleFlowDefinition;
+            if(profile==null || !Visible)return false;
+            var anchor=role==PlayerRole.Fire ? fireStagingAnchor : emsStagingAnchor;
+            if(!anchor)return false;
+            var definition=role==PlayerRole.Fire ? profile.fire : profile.ems;
+            pose=new Pose(anchor.TransformPoint(definition.stageOffset),station.rotation);
+            return true;
         }
 
         void PositionStop()
@@ -80,14 +103,20 @@ namespace EMS.Training
                 walking.EnterStation();
                 var destination=stops[m.RouteStop];
                 var physicalEye=walking.PhysicalHeadPosition;
-                physicalEye.y=owner.patient.position.y;
-                Vector3 alignment=(m.AtIncident?owner.patient.position:physicalEye)-destination.position;
+                var origin=owner.IncidentOrigin.position;
+                physicalEye.y=origin.y;
+                Pose stage=default;
+                bool starting=lastStop<0 && TryRoleStage(m.Flow.Roles.StartingRole,out stage);
+                Vector3 alignment=(m.AtIncident?origin:physicalEye)-
+                    (starting&&!m.AtIncident?stage.position:destination.position);
                 if(lastStop>=0 && arrivedByWalking && !doorway)
                     walking.PlaceHeadHorizontally(head.position+alignment);
+                else if(starting && m.AtIncident)
+                    walking.PlaceHeadHorizontally(stage.position+alignment);
                 else if(m.AtIncident && lastStop>=0)
                 {
                     var approach=Vector3.ProjectOnPlane(stops[lastStop].position-incident.position,Vector3.up).normalized;
-                    walking.PlaceHeadHorizontally(owner.patient.position+approach*1.25f);
+                    walking.PlaceHeadHorizontally(origin+approach*1.25f);
                 }
                 else walking.PlaceHeadHorizontally(physicalEye);
                 station.position+=alignment;
@@ -113,7 +142,7 @@ namespace EMS.Training
             float width;
             if(m.AtIncident)
             {
-                centre=owner.patient.position;centre.y=0;width=3.75f;
+                centre=owner.IncidentOrigin.position;centre.y=0;width=3.75f;
             }
             else if(walkMap==null)
             {
@@ -130,7 +159,9 @@ namespace EMS.Training
             var delta=Vector3.ClampMagnitude(confined-floor,step.magnitude);
             if(walkMap==null)return delta;
             var local=station.InverseTransformDirection(delta);
-            return station.TransformDirection(walkMap.Slide(station.InverseTransformPoint(eye),local));
+            var localEye=station.InverseTransformPoint(eye);
+            if(staging) local=staging.ConstrainEngineStep(localEye,local);
+            return station.TransformDirection(walkMap.Slide(localEye,local));
         }
 
         public bool PointAtStop(Ray ray)
@@ -155,6 +186,7 @@ namespace EMS.Training
             bool visible=Immersive||!mission.AtIncident;
             station.gameObject.SetActive(visible);
             if(!visible)return;
+            if(staging)staging.UpdatePresentation(Immersive);
             if (Immersive && !dressingLoaded && dressingPlan!=null)
             {
                 dressing=StationDressingView.Apply(station,dressingPlan);
@@ -168,11 +200,13 @@ namespace EMS.Training
                 owner.QuestControls.Walking.RestoreTrackingSpace();
                 var gaze=Vector3.ProjectOnPlane(head.forward,Vector3.up);
                 var path=Vector3.ProjectOnPlane(station.InverseTransformPoint(entry.position)-station.InverseTransformPoint(start.position),Vector3.up);
+                if(lastStop<0 && mission.Flow.Roles.StartingRole==PlayerRole.EMS && TryRoleStage(PlayerRole.EMS,out var warmZone))
+                    path=Vector3.ProjectOnPlane(station.InverseTransformVector(incident.position-warmZone.position),Vector3.up);
                 if(gaze.sqrMagnitude<.01f)gaze=owner.patient.forward;
                 siteRotation=Quaternion.LookRotation(gaze)*Quaternion.Inverse(Quaternion.LookRotation(path));
             }
             if(lastStop!=mission.RouteStop || wasImmersive!=Immersive)PositionStop();
-            if(Immersive&&mission.AtIncident)station.position+=owner.patient.position-incident.position;
+            if(Immersive&&mission.AtIncident)station.position+=owner.IncidentOrigin.position-incident.position;
             if(!Immersive)station.position=owner.patient.position+owner.patient.right*.94f+Vector3.up*.82f;
             if(art)art.SyncStationSpace();
             lighting?.Adapt(station.InverseTransformPoint(head.position),Time.unscaledDeltaTime,Immersive);

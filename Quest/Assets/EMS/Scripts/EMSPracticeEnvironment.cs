@@ -10,6 +10,7 @@ namespace EMS.Training
     {
         EMSTrainingController owner;
         GameObject ambulance;
+        Quaternion ambulanceAxis;
         ARCameraManager cameraManager;
         ARCameraBackground background;
         EMSDepthOcclusion depth;
@@ -71,7 +72,17 @@ namespace EMS.Training
             if(!ambulance)
             {
                 var asset=Resources.Load<GameObject>("Environment/Ambulance");
-                if(asset){ambulance=Instantiate(asset);ambulance.name="Station 3 transport ambulance";ambulance.SetActive(false);}
+                if(asset)
+                {
+                    ambulance=Instantiate(asset);
+                    ambulance.name="Station 3 transport ambulance";
+                    ambulance.AddComponent<StationRoleCue>().Role=ScenarioRoleVisibility.EMSInteractable;
+                    var surfaces=ambulance.GetComponentsInChildren<Renderer>();
+                    var bounds=surfaces[0].bounds;
+                    foreach(var renderer in surfaces)bounds.Encapsulate(renderer.bounds);
+                    ambulanceAxis=Quaternion.Euler(0,bounds.size.x>bounds.size.z?90:0,0);
+                    ambulance.SetActive(false);
+                }
             }
             previousCamera=cameraManager&&cameraManager.enabled;previousBackground=background&&background.enabled;previousDepth=depth&&depth.enabled;
             previousBackgroundColor=owner.viewCamera.backgroundColor;
@@ -113,9 +124,17 @@ namespace EMS.Training
                 EnterFullSize();
             }
             if(!ambulance || !FullSizeActive)return;
-            bool released=owner.Case.Dock3.Released;
-            if(ambulance.activeSelf!=released)ambulance.SetActive(released);
-            if(released)ambulance.transform.SetPositionAndRotation(owner.patient.TransformPoint(new Vector3(-4,0,-4)),owner.patient.rotation*Quaternion.Euler(0,90,0));
+            var mission=owner.Case.Dock3;
+            bool show=mission.Mode==Dock3Mode.EMSOnly || mission.Released;
+            Pose stage=default;
+            show &= owner.Approach && owner.Approach.TryRoleStage(PlayerRole.EMS,out stage);
+            if(ambulance.activeSelf!=show)ambulance.SetActive(show);
+            if(show)
+            {
+                var point=stage.position+stage.rotation*mission.RoleFlowDefinition.ems.vehicleOffset;
+                point.y=owner.IncidentOrigin.position.y;
+                ambulance.transform.SetPositionAndRotation(point,stage.rotation*ambulanceAxis);
+            }
         }
         void MuteRoomGeometry()
         {

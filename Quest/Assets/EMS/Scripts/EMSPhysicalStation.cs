@@ -93,6 +93,7 @@ namespace EMS.Training
                 if(kind==EMSProp.OxygenMask){AddPartCollider(go,"Loose elastic strap");AddPartCollider(go,"Reservoir bag");}
                 if(kind==EMSProp.Tourniquet)AddPartCollider(go,"Loose strap loop");
                 var item=go.AddComponent<EMSPhysicalTool>();item.Initialize(this,kind);
+                go.AddComponent<StationRoleCue>().Role=ScenarioRoleVisibility.EMSInteractable;
                 if(kind==EMSProp.OxygenMask){oxygenMask=item;go.AddComponent<EMSOxygenReservoir>().Initialize(item);}
                 if(kind==EMSProp.BagValveMask)BagMask=go.GetComponent<EMSBagMask>();
                 if(kind==EMSProp.Dressing){
