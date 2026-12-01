@@ -1,0 +1,52 @@
+name: Repair EMS demo IPA signatures
+on:
+  push:
+    branches: [codex/ems-ios-demo]
+    paths: ['.github/workflows/repair-ipa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download existing compiled demo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/actions/artifacts/12237095091/zip" > original-artifact.zip
+          mkdir original
+          unzip -q original-artifact.zip -d original
+          IPA=$(find original -name '*.ipa' -print -quit)
+          test -n "$IPA"
+          unzip -q "$IPA"
+      - name: Renew and verify nested signatures
+        run: |
+          set -euo pipefail
+          APP=$(find Payload -maxdepth 1 -name '*.app' -type d -print -quit)
+          test -n "$APP"
+          bash .github/scripts/prepare-ipa.sh "$APP" 2>&1 | tee signature-check.log
+          mkdir dist
+          NAME="EMS-Demo-v0.3.0-signfix-build${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          zip -qry "dist/$NAME.ipa" Payload
+          mkdir roundtrip
+          unzip -q "dist/$NAME.ipa" -d roundtrip
+          codesign --verify --deep --strict --verbose=2 "roundtrip/$APP" 2>&1 | tee -a signature-check.log
+          echo "IPA_NAME=$NAME" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.IPA_NAME }}
+          path: dist/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signature-check-log
+          path: signature-check.log
+          if-no-files-found: ignore
