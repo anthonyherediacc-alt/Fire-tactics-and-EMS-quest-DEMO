@@ -9,6 +9,7 @@ A Unity training prototype for a joint Fire and EMS response. The Station 3 exer
 | Play on Quest | [Download the Quest APK](https://github.com/anthonyherediacc-alt/Fire-tactics-and-EMS-quest-DEMO/releases/download/quest-v0.17.0/EMS-Quest-Preview-v0.17.0.apk) and follow the [headset setup](Quest/README.md#install-and-play). |
 | Work in Unity | [Set up the Quest project](Quest/README.md#open-the-unity-project). The Unity project root is [`Quest/`](Quest/). |
 | Understand or change the scenario | Start with the [Station 3 role guide](Quest/Docs/Station-3-dual-role.md), then see the [design and reference index](Quest/Docs/README.md). |
+| Continue in a new AI chat | Open the [AI project handoff and subagent prompt](docs/AI-HANDOFF.md). |
 | Contribute or report a problem | Read the [contribution guide](CONTRIBUTING.md) or [open an issue](https://github.com/anthonyherediacc-alt/Fire-tactics-and-EMS-quest-DEMO/issues/new). |
 
 ## Published builds

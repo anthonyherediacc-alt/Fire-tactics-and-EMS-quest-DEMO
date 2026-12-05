@@ -2,6 +2,8 @@
 
 Start with the [project README](README.md), then follow the [Quest setup guide](Quest/README.md#open-the-unity-project) or use the iPhone Unity source ZIP linked on the project home page.
 
+For AI-assisted continuation, use the [AI project handoff](docs/AI-HANDOFF.md) to restore the version context, evidence, and review roles.
+
 ## Pick up a change
 
 1. Check [Issues](https://github.com/anthonyherediacc-alt/Fire-tactics-and-EMS-quest-DEMO/issues) and [pull requests](https://github.com/anthonyherediacc-alt/Fire-tactics-and-EMS-quest-DEMO/pulls) for related work. Agree on the target build or commit so the team can reproduce the same result.
